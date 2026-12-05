@@ -1,3 +1,5 @@
+<p align="right">English | <a href="README-cn.md">简体中文</a></p>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/brand/asterdock-light.png">
@@ -7,107 +9,111 @@
 
 <h1 align="center">AsterStudio · AsterLab</h1>
 
-<p align="center"><b>让机器在太空学会工作，让人类去往更远的深空。</b></p>
+<p align="center"><b>Let machines learn to work in space, so people can reach deeper into it.</b></p>
 
 <p align="center">
-  ASTERDOCK SPACE 开源计划 · 面向具身智能的空间机器人仿真、控制与训练平台<br>
-  <a href="https://github.com/AsterdockSpace/AsterStudio">AsterStudio</a> 训练、评测与星地运控 ·
-  <a href="https://github.com/AsterdockSpace/AsterLab">AsterLab</a> 仿真、分层控制与数据
+  ASTERDOCK SPACE open-source program · simulation, control and training for embodied-AI space robots<br>
+  <a href="https://github.com/AsterdockSpace/AsterStudio">AsterStudio</a> for training, evaluation and mission operations ·
+  <a href="https://github.com/AsterdockSpace/AsterLab">AsterLab</a> for simulation, layered control and data
 </p>
 
-![二代机在轨托举标识牌](apps/web/public/shots/orbit-billboard.jpg)
+![The second-generation arm holding up a sign in orbit](apps/web/public/shots/orbit-billboard.jpg)
 
-太空具身智能今天是一片**黑暗森林**：工业级航天仿真闭源且受管制，公开的飞控中间件对策略训练并不友好，每支团队都要花几个月重搭同一套环境——成果互不可见，也无从比较。
+Embodied AI in space is a **dark forest** today, every team hidden from the rest. Industrial-grade space simulators are closed and export-controlled, open flight middleware is a poor fit for policy training, and each team spends months rebuilding the same environment, with results no one else can see or compare.
 
-封闭的工具不构成壁垒，持续进化的模型和迭代速度才是。与其各自造轮子，**不如由我们先点起一把火**。
+Closed tools are not a moat; models that keep improving, and the speed to iterate on them, are. Instead of everyone reinventing the wheel in the dark, **we are lighting the first fire**.
 
-## 一个引擎，一个平台
+## One engine, one platform
 
-![系统架构](docs/images/architecture.svg)
+![System architecture](docs/images/architecture.svg)
 
-**AsterLab** 把航天器导入、数据合成、训练、评测、运行收敛成五组命令行契约，人和 AI Agent 用的是同一套。**AsterStudio** 只读它带版本号的产物，把这些环节串成一个看得见的飞轮。
-
----
-
-## 看得见的每一个动作
-
-![回放：关节力矩环、对接通道与末端相机](apps/web/public/shots/view-closeup.jpg)
-
-三维数字孪生、末端相机与逐帧读数共用一条时间轴。每个关节上一道随力矩变化的圆环，要去的锚点上方立着对接通道，进入角与偏离轴线的距离实时标出。
-
-| | |
-| :-: | :-: |
-| ![换支撑的瞬间](apps/web/public/shots/view-transfer.jpg) | ![六层架构立体页](apps/web/public/shots/studio-architecture.jpg) |
-| 换支撑：夹紧、承载确认、释放，三步都在画面里 | 六块层板悬在一次真实运行上方，层间流动的是那一刻的数据 |
-
-## 在轨，与月面
-
-![Landsat 8 星体表面，晨昏线上的对接](apps/web/public/shots/orbit-sunrise.jpg)
-
-自由漂浮基座的多体动力学、晨昏线上的极端光比、月面六分之一重力——同一条机械臂、同一套控制，换的只是环境。仿真引擎本身的画面见 [AsterLab](https://github.com/AsterdockSpace/AsterLab)。
-
-## 先在地面走完全程
-
-![运控：预演通过的剧本与幽灵臂](apps/web/public/shots/mission-preview.jpg)
-
-七轴逆解取姿态代价最小的解，无碰撞路径把活动端送到目标前 80 mm，再沿轴线直线对接。发往星上的每一份剧本先在地面预演：最小间隙、基座扰动、功耗、日光夹角四项逐一判越限，**通过才能签发**；幽灵臂把预演走过的位姿叠在实测上。
-
-<p align="center"><img src="docs/images/sim-stage.gif" alt="对接、锁紧、换支撑" width="720"></p>
-
-## 任何航天器都是场景
-
-![Landsat 8 星体表面的星地运控](apps/web/public/shots/mission-landsat.jpg)
-
-外部的 STEP / GLB 模型导入即成场景，锚点自动排布，对接通道逐个校核；导入之后，回放、运控、遥操作各页直接可用。隔着时延与测控盲区指挥时，地面所见始终标明落后星上多少。
-
-## 数据从操作中来
-
-| | |
-| :-: | :-: |
-| ![6D 鼠标遥操作与录制](apps/web/public/shots/studio-teleop.jpg) | ![带误差实验台上的锚点标定](apps/web/public/shots/studio-calibration.jpg) |
-| 6D 空间鼠标、键盘或三维手柄带动活动端，一键录制示范 | 锚点偏离图纸的实验台：手动走一圈，解算出实际位置 |
-
-浏览器直接读六轴空间鼠标，每个输入照常经过安全检查。录下的示范与规划器批量生成的片段一起校验、划分，导出成 LeRobot 数据集。
+**AsterLab** folds spacecraft import, data synthesis, training, evaluation and operations into five command-line contracts, the same for people and AI agents. **AsterStudio** reads only its versioned outputs and joins those steps into a flywheel you can watch.
 
 ---
 
-## 把神经网络装进安全壳
+## Every move, in view
 
-米级的转移交给确定性的几何规划，**最后 120 毫米**的接触对准交给融合视觉、深度与力觉的策略——两者受同一层安全包络约束。
+![Replay: joint-torque rings, docking corridor and end-effector camera](apps/web/public/shots/view-closeup.jpg)
 
-![六层控制栈与 120 mm 捕获漏斗](docs/images/fig-layered-control.png)
-
-三件事不让步：神经网络没有绕过 L1 的通道；任何情况下不释放唯一的支撑端；急停是刹停并保持，不是松开。
-
-模型怎么训、训得怎样，在训练台上一局一局地看：
+The 3D digital twin, the end-effector camera and the per-frame readouts share one timeline. A ring on each joint changes with its torque; a docking corridor stands over the target anchor, with approach angle and off-axis distance marked live.
 
 | | |
 | :-: | :-: |
-| ![训练监控](apps/web/public/shots/studio-training.jpg) | ![逐种子闭环评测](apps/web/public/shots/studio-evaluation.jpg) |
-| 训练曲线与诊断 | 一格一局的种子矩阵，失败按方式着色 |
-| ![难点与失败池](apps/web/public/shots/studio-failure-pool.jpg) | ![错题回流](apps/web/public/shots/studio-mining.jpg) |
-| 各模型共同失败的布置 | 失败的尝试回流成纠偏示范 |
+| ![The moment of support handover](apps/web/public/shots/view-transfer.jpg) | ![3D six-layer architecture page](apps/web/public/shots/studio-architecture.jpg) |
+| Support handover: clamp, confirm load, release, every step on screen | Six layer plates float over a real run, that moment's data flowing between them |
 
-![AsterWorm 0.0.3 无辅助闭环通过率](docs/images/fig-benchmark.png)
+## In orbit, and on the Moon
 
-AsterWorm 0.0.3 是内部里程碑：四款模型，三类未见布置各 200 局，关闭对接辅助。全部是仿真里的结果；垂直舱壁一类的布置有已知缺陷，成绩偏高，修复后重测。
+![Docking on the surface of Landsat 8, at the terminator](apps/web/public/shots/orbit-sunrise.jpg)
+
+Multibody dynamics on a free-floating base, the extreme light contrast at the terminator, one-sixth gravity on the Moon: the same arm and the same control, only the environment changes. For the simulation engine itself, see [AsterLab](https://github.com/AsterdockSpace/AsterLab).
+
+## Walk it through on the ground first
+
+![Mission operations: a rehearsed script and the ghost arm](apps/web/public/shots/mission-preview.jpg)
+
+Seven-axis inverse kinematics picks the lowest-cost posture; a collision-free path brings the active end to 80 mm short of the target, and it docks in a straight line along the axis. Every script bound for orbit is rehearsed on the ground first and checked against limits on minimum clearance, base disturbance, power and sun angle; **only a pass can be signed off**. The ghost arm lays the rehearsed poses over the measured ones.
+
+<p align="center"><img src="docs/images/sim-stage.gif" alt="Dock, lock, hand over support" width="720"></p>
+
+## Any spacecraft is a scene
+
+![Mission operations on the surface of Landsat 8](apps/web/public/shots/mission-landsat.jpg)
+
+Import an external STEP or GLB model and it becomes a scene: anchors are laid out automatically and every docking corridor is checked. Replay, mission operations and teleoperation work on it straight away. Commanding across latency and coverage gaps, the ground view always shows how far it lags the spacecraft.
+
+## Data comes from operation
+
+| | |
+| :-: | :-: |
+| ![Teleoperation and recording with a 6D mouse](apps/web/public/shots/studio-teleop.jpg) | ![Anchor calibration on an off-spec test bench](apps/web/public/shots/studio-calibration.jpg) |
+| A 6D space mouse, keyboard or on-screen 3D handle drives the active end; one click records a demonstration | A bench whose anchors are off the drawings: walk it once by hand and solve for where they really are |
+
+The browser reads the six-axis space mouse directly, and every input still passes the safety checks. Recorded demonstrations are validated and split together with episodes the planner generates in batches, then exported as a LeRobot dataset.
 
 ---
 
-## 我们为什么这样做
+## Neural networks inside a safety envelope
 
-![目标、做法与生态](docs/images/philosophy.svg)
+Meter-scale transfers go to deterministic geometric planning; contact alignment over the **last 120 millimeters** goes to a policy that fuses vision, depth and force. Both answer to the same safety envelope.
 
-工具开放，口径开放，失败也开放。我们要的不是一个仓库的星标，而是一个公共的基准：任何人都能导入自己的航天器，在同一套口径上检验自己的策略，把失败案例变成所有人的训练数据。
+![Six-layer control stack and the 120 mm capture funnel](docs/images/fig-layered-control.png)
 
-**星海辽阔，我们并非独行。** 导入你最棘手的航天器构型，提出最挑剔的工程意见——<contact@asterdock.com>
+<p align="center"><sub>The six layers with their rates and guarantees, beside the 120 mm vision–force capture funnel where L2 takes over.</sub></p>
+
+Three rules do not bend: the neural network has no path around L1; the only anchored end is never released, whatever happens; an emergency stop brakes and holds, it does not let go.
+
+The training console shows how each model trains and how well it does, trial by trial:
+
+| | |
+| :-: | :-: |
+| ![Training monitor](apps/web/public/shots/studio-training.jpg) | ![Per-seed closed-loop evaluation](apps/web/public/shots/studio-evaluation.jpg) |
+| Training curves and diagnostics | A seed matrix, one cell per trial, failures colored by mode |
+| ![Hard cases and failure pool](apps/web/public/shots/studio-failure-pool.jpg) | ![Failure mining](apps/web/public/shots/studio-mining.jpg) |
+| Layouts the models fail on in common | Failed attempts fed back as corrective demonstrations |
+
+![AsterWorm 0.0.3 unassisted closed-loop success rate](docs/images/fig-benchmark.png)
+
+<p align="center"><sub>Unassisted closed-loop success rate by layout category and overall, best formal evaluation per model. Whiskers: 95% confidence intervals; dashed line: the 75% stage gate.</sub></p>
+
+AsterWorm 0.0.3 is an internal milestone: four models, 200 trials in each of three unseen layout categories, docking assist off. All results are from simulation. The vertical-wall category has a known layout flaw and reads high; it will be re-run once fixed.
+
+---
+
+## Why we do it this way
+
+![Goals, approach and ecosystem](docs/images/philosophy.svg)
+
+Open tools, open evaluation, open failures. We are not after stars on a repository but a shared benchmark: anyone can import their own spacecraft, test their policy against the same yardstick, and turn failure cases into training data for everyone.
+
+**Space is vast, and we are not going alone.** Import your thorniest spacecraft configuration and send us your most exacting engineering critique: <contact@asterdock.com>
 
 ---
 
 <sub>
 
-**本仓库现在放的是官网**（`apps/web`，纯静态）：`cd apps/web && pnpm install && pnpm dev`，需要 Node.js 22+。平台各页分批开放，上面的画面取自内部版本；仿真与控制引擎见 [AsterLab](https://github.com/AsterdockSpace/AsterLab)。
+**This repository currently holds the website** (`apps/web`, fully static): `cd apps/web && pnpm install && pnpm dev`, with Node.js 22+. Platform pages open in stages; the screenshots above come from an internal build with a Chinese interface. The simulation and control engine is [AsterLab](https://github.com/AsterdockSpace/AsterLab).
 
-代码以 [Apache-2.0](LICENSE) 开源；品牌标识与图片视频不在许可之内，出处见 [SOURCES.md](apps/web/public/SOURCES.md)。© 2026 星坞空间（北京）科技有限公司
+Code is open source under [Apache-2.0](LICENSE); brand marks, images and video are not covered, and their sources are listed in [SOURCES.md](apps/web/public/SOURCES.md). © 2026 Asterdock Space (星坞空间（北京）科技有限公司)
 
 </sub>
