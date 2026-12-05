@@ -4,6 +4,37 @@ import { LANGUAGES, LOCALES, setLocale, useLocale } from "@/lib/i18n";
 import { Reveal, useNear, useScrollStyle } from "@/ui/motion";
 
 /**
+ * 滑到页内的某一段。途中会有图片开始加载、生态全景这样滚到附近才建的段落换掉占位的元素，目标的位置跟着变，
+ * 所以滚动停下后按 id 重新找一次，没对齐就补一次；访客自己动了滚轮或手指就不再管。
+ */
+export function jump(id: string) {
+  const find = () => document.getElementById(id);
+  const scroller = find()?.closest<HTMLElement>("[data-scroller]");
+  if (!scroller) return;
+  find()?.scrollIntoView({ behavior: "smooth" });
+  let last = NaN;
+  let retries = 3;
+  const stop = () => {
+    clearInterval(timer);
+    scroller.removeEventListener("wheel", stop);
+    scroller.removeEventListener("touchstart", stop);
+  };
+  const timer = window.setInterval(() => {
+    const at = scroller.scrollTop;
+    if (at !== last) return void (last = at);
+    const node = find();
+    if (!node) return stop();
+    const off = node.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    const room = scroller.scrollHeight - scroller.clientHeight - at;
+    if (Math.abs(off) < 2 || (off > 0 && room < 2) || retries-- <= 0) return stop();
+    last = NaN;
+    node.scrollIntoView({ behavior: "smooth" });
+  }, 160);
+  scroller.addEventListener("wheel", stop, { passive: true });
+  scroller.addEventListener("touchstart", stop, { passive: true });
+}
+
+/**
  * 文案里带标记的一段字（标记的写法见 lib/company.ts 开头）：`\n` 换行，`|` 只在宽屏换行（手机上接着排），`{…}` 空心字，`[…]` 高光字，`*…*` 加粗。
  * 两种语言断行、强调的位置不同，所以写在文案里，不写在版式里。`hollow` 换掉空心字的类名（比如手机上让它另起一行）。
  * 英文版里有意留着的中文（品牌名、公司全称、大字下面的原句）标上 `lang="zh-CN"`：字体按中文挑，读屏换中文念。

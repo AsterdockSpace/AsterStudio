@@ -990,19 +990,36 @@ function Panorama() {
       style(list.current, listed);
       style(scrim.current, listed);
       const { clientWidth: width, clientHeight: height } = element;
-      const put = (index: number, local: THREE.Vector3, inPlane: boolean, level: number) => {
+      // 窄屏上地名会伸出画面、压住编号：把它收回画面以内，再上下挪开已经放好的编号与地名（宽屏不动）
+      const tight = width < 768;
+      const taken: [left: number, top: number, right: number, bottom: number][] = [];
+      const put = (index: number, local: THREE.Vector3, inPlane: boolean, level: number, text = false) => {
         const label = labels.current[index];
         if (!label) return;
         world.copy(local);
         if (inPlane) world.applyEuler(TILT);
         const hidden = behind(world);
         world.project(camera);
-        label.style.transform = `translate(${((world.x + 1) / 2) * width}px, ${((1 - world.y) / 2) * height}px) translate(-50%, -50%)`;
+        const shown = !(hidden || world.z > 1) && level > 0.02;
+        let x = ((world.x + 1) / 2) * width;
+        let y = ((1 - world.y) / 2) * height;
+        if (tight) {
+          const w = label.offsetWidth / 2;
+          const h = label.offsetHeight / 2;
+          if (text) {
+            x = Math.min(Math.max(x, w + 12), width - w - 12);
+            const clear = (at: number) => taken.every(([l, t, r, b]) => x + w + 4 < l || x - w - 4 > r || at + h + 2 < t || at - h - 2 > b);
+            const shift = [0, 16, -16, 28, -28, 40, -40].find((d) => clear(y + d));
+            y += shift ?? 0;
+          }
+          if (shown) taken.push([x - w, y - h, x + w, y + h]);
+        }
+        label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
         label.style.opacity = hidden || world.z > 1 ? "0" : String(level);
       };
       flows.forEach((f, i) => put(i, f.badge, true, f.lit));
-      PLACES.forEach(([where, from, to], i) => put(flows.length + i, where, true, span(progress, from, to) * (lit == null ? 1 : 0.35)));
-      put(flows.length + PLACES.length, MOON.clone().add(new THREE.Vector3(0, -1.25, 0)), false, span(progress, 0.44, 0.54) * (lit == null ? 1 : 0.35));
+      PLACES.forEach(([where, from, to], i) => put(flows.length + i, where, true, span(progress, from, to) * (lit == null ? 1 : 0.35), true));
+      put(flows.length + PLACES.length, MOON.clone().add(new THREE.Vector3(0, -1.25, 0)), false, span(progress, 0.44, 0.54) * (lit == null ? 1 : 0.35), true);
     };
     tick();
 

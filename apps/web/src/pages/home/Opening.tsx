@@ -5,9 +5,7 @@ import { BRANDS, HERO, MILESTONES, PROLOGUE } from "@/lib/company";
 import { useCopy, type Text } from "@/lib/i18n";
 import { usePin } from "@/ui/motion";
 import { Sky } from "@/ui/Sky";
-import { Kicker, Rich } from "./kit";
-
-const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+import { jump, Kicker, Rich } from "./kit";
 
 /**
  * 首屏：在轨天空作底，标题与副标题。页面往下滚时，天空缓缓推近，标题向上退出画面，像从这里起飞。
@@ -135,6 +133,7 @@ export function Prologue() {
           }}
           onPointerUp={() => (drag.current = null)}
           onPointerLeave={() => (drag.current = null)}
+          onDragStart={(event) => event.preventDefault()}
         >
         <div ref={strip} className="relative flex h-full w-max items-center select-none">
           <div className="w-[52vw] shrink-0 pr-[6vw] pl-[max(48px,calc((100vw-1320px)/2+48px))] max-md:w-[100vw] max-md:pr-8 max-md:pl-5">
@@ -152,7 +151,7 @@ export function Prologue() {
                 <div className={`num h-[118px] text-[104px] leading-none font-extralight max-md:h-[72px] max-md:text-[60px] ${stone.ours ? "hollow" : ""}`}>{stone.year}</div>
                 <div className={`relative mt-[11px] size-[11px] rounded-full ${stone.ours ? "bg-accent shadow-[0_0_20px_5px_rgb(143_191_172/0.5)]" : "bg-fg shadow-[0_0_14px_3px_rgb(255_255_255/0.35)]"}`} />
                 <figure className="mt-9 h-[180px] w-[260px] overflow-hidden max-md:mt-7 max-md:h-[150px] max-md:w-[220px] border border-white/12 bg-black">
-                  <img src={asset(stone.image)} alt={stone.name} loading="lazy" className="size-full object-cover opacity-85 grayscale-[35%]" />
+                  <img src={asset(stone.image)} alt={stone.name} loading="lazy" draggable={false} className="size-full object-cover opacity-85 grayscale-[35%]" />
                 </figure>
                 <div className="mt-7 text-[19px] tracking-[0.06em] max-md:mt-5 max-md:text-[17px]">{stone.name}</div>
                 <p className="mt-3 max-w-[340px] text-[14px] leading-[1.9] text-fg/65">{stone.about}</p>

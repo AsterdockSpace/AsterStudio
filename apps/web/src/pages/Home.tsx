@@ -5,7 +5,7 @@ import { CHROME, CONTACT, DRIFTS, GITHUB, NAV, SITE_TITLE } from "@/lib/company"
 import { useCopy, useDocumentLocale } from "@/lib/i18n";
 import { Closing, Footer } from "./home/Closing";
 import { Ecosystem } from "./home/Ecosystem";
-import { Drift, LanguageSwitch } from "./home/kit";
+import { Drift, jump, LanguageSwitch } from "./home/kit";
 import { Model } from "./home/Model";
 import { Navigator } from "./home/Navigator";
 import { Hero, Prologue } from "./home/Opening";
@@ -16,8 +16,6 @@ import { Dockyard, Frontier, Robot } from "./home/Story";
 
 /** 页内各段，顶栏与页脚按这个次序列出；段名见 lib/company.ts 的 NAV */
 const SECTIONS = ["dream", "dock", "robot", "simulation", "models", "strategy", "ecosystem", "opensource"] as const;
-
-const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 /** 全屏展示的开关：演示与录屏用。 */
 function FullscreenButton() {
