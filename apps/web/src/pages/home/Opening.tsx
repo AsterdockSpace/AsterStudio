@@ -66,7 +66,8 @@ const RAIL: Text<{ label: string; back: string; forward: string }> = {
 export function Prologue() {
   const section = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
-  // 这一段滚过视口的进度：刚从下方露头是 0，完全从上方离开是 1。不钉住页面，只拿它让时间线左右微动
+  // 这一段滚出视口的进度：整段铺满屏幕（顶边到达视口顶边）之前是 0，完全从上方离开是 1。
+  // 进入屏幕时时间线停在开头，最左边的文字看得全；铺满之后再往下滚才开始横向移动。不钉住页面
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     const element = section.current;
@@ -76,7 +77,7 @@ export function Prologue() {
     const read = () => {
       pending = 0;
       const box = element.getBoundingClientRect();
-      const value = Math.min(1, Math.max(0, (window.innerHeight - box.top) / (window.innerHeight + box.height)));
+      const value = Math.min(1, Math.max(0, -box.top / box.height));
       setProgress((old) => (Math.abs(old - value) < 0.002 ? old : value));
     };
     const onScroll = () => (pending ||= requestAnimationFrame(read));
