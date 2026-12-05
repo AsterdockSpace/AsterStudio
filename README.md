@@ -110,9 +110,37 @@ Open tools, open evaluation, open failures. We are not after stars on a reposito
 
 ---
 
-<sub>
+## Install and run locally
 
-**This repository currently holds the website** (`apps/web`, fully static): `cd apps/web && pnpm install && pnpm dev`, with Node.js 22+. Platform pages open in stages; the screenshots above come from an internal build with a Chinese interface. The simulation and control engine is [AsterLab](https://github.com/AsterdockSpace/AsterLab).
+This repository currently holds the website (`apps/web`), fully static with no backend. Platform pages open in stages; the screenshots above come from an internal build with a Chinese interface.
+
+**Requirements**: Node.js 22 or newer, and pnpm (if you don't have it, `corepack enable` or `npm install -g pnpm`).
+
+**Run it locally**
+
+```bash
+git clone https://github.com/AsterdockSpace/AsterStudio.git
+cd AsterStudio/apps/web
+pnpm install
+pnpm dev          # open http://localhost:5190; edits show up at once
+```
+
+The page follows the browser's language, Chinese or English. Switch from the top bar, or add `?lang=zh` or `?lang=en` to the address.
+
+**Build and deploy**
+
+```bash
+pnpm build        # type-checks, then writes apps/web/dist
+pnpm preview      # previews the build at http://localhost:5191
+```
+
+`dist/` is a set of static files; put it on any static host, such as Nginx, object storage or GitHub Pages. If the site is not served from the domain root, pass the sub-path as `BASE` when building, for example `BASE=/AsterStudio/ pnpm build`.
+
+**To run simulation and control**, go to [AsterLab](https://github.com/AsterdockSpace/AsterLab): installation, startup and the command line are in its [README](https://github.com/AsterdockSpace/AsterLab#install-and-run-locally), and the interface is covered by the [operator manual](https://github.com/AsterdockSpace/AsterLab/blob/main/docs/操作手册.md) (in Chinese).
+
+---
+
+<sub>
 
 Code is open source under [Apache-2.0](LICENSE); brand marks, images and video are not covered, and their sources are listed in [SOURCES.md](apps/web/public/SOURCES.md). © 2026 Asterdock Space (星坞空间（北京）科技有限公司)
 

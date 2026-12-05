@@ -106,9 +106,37 @@ AsterWorm 0.0.3 是内部里程碑：四款模型，三类未见布置各 200 �
 
 ---
 
-<sub>
+## 本地部署与运行
 
-**本仓库现在放的是官网**（`apps/web`，纯静态）：`cd apps/web && pnpm install && pnpm dev`，需要 Node.js 22+。平台各页分批开放，上面的画面取自内部版本；仿真与控制引擎见 [AsterLab](https://github.com/AsterdockSpace/AsterLab)。
+本仓库现在放的是官网（`apps/web`），纯静态，不依赖任何后端；平台各页分批开放，上面的画面取自内部版本。
+
+**环境**：Node.js 22 或更新的版本，以及 pnpm（没有的话 `corepack enable`，或 `npm install -g pnpm`）。
+
+**本地运行**
+
+```bash
+git clone https://github.com/AsterdockSpace/AsterStudio.git
+cd AsterStudio/apps/web
+pnpm install
+pnpm dev          # 打开 http://localhost:5190，改动即时生效
+```
+
+页面按浏览器语言显示中文或英文，顶栏可以切换，也可以在地址后加 `?lang=zh` 或 `?lang=en` 指定。
+
+**构建与部署**
+
+```bash
+pnpm build        # 类型检查后输出到 apps/web/dist
+pnpm preview      # 在 http://localhost:5191 预览构建结果
+```
+
+`dist/` 里是一套静态文件，放到 Nginx、对象存储、GitHub Pages 等任何静态托管上即可。站点不在域名根路径时，构建时用 `BASE` 指明子路径，例如 `BASE=/AsterStudio/ pnpm build`。
+
+**要跑仿真与控制**，请到 [AsterLab](https://github.com/AsterdockSpace/AsterLab)：安装、启动与命令行见它的 [README](https://github.com/AsterdockSpace/AsterLab/blob/main/README-cn.md)，界面用法见 [操作手册](https://github.com/AsterdockSpace/AsterLab/blob/main/docs/操作手册.md)。
+
+---
+
+<sub>
 
 代码以 [Apache-2.0](LICENSE) 开源；品牌标识与图片视频不在许可之内，出处见 [SOURCES.md](apps/web/public/SOURCES.md)。© 2026 星坞空间（北京）科技有限公司
 
