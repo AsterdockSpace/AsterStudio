@@ -7,3 +7,6 @@ dist/
 
 # Claude Code local files
 /.claude/
+
+# 部署脚本的本机配置
+/tool/deploy.env

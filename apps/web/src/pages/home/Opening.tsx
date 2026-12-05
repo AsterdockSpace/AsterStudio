@@ -64,9 +64,9 @@ const RAIL: Text<{ label: string; back: string; forward: string }> = {
 export function Prologue() {
   const section = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
-  // 这一段滚出视口的进度：整段铺满屏幕（顶边到达视口顶边）之前是 0，完全从上方离开是 1。
-  // 进入屏幕时时间线停在开头，最左边的文字看得全；铺满之后再往下滚才开始横向移动。不钉住页面
-  const [progress, setProgress] = useState(0);
+  // 这一段滚过视口的路程，按屏高计：顶边刚从屏幕底下露出来是 0，铺满屏幕（顶边到达视口顶边）是 1，完全从上方离开是 2。
+  // 时间线从露出来起就跟着横向移动；它两头各留了一格（一个年份那么宽）的空，铺满屏幕时正好移过左边那一格，最左边的文字对齐版心。不钉住页面
+  const [passed, setPassed] = useState(0);
   useEffect(() => {
     const element = section.current;
     const root = element?.closest("[data-scroller]");
@@ -74,27 +74,35 @@ export function Prologue() {
     let pending = 0;
     const read = () => {
       pending = 0;
-      const box = element.getBoundingClientRect();
-      const value = Math.min(1, Math.max(0, -box.top / box.height));
-      setProgress((old) => (Math.abs(old - value) < 0.002 ? old : value));
+      const value = Math.min(2, Math.max(0, 1 - element.getBoundingClientRect().top / window.innerHeight));
+      setPassed((old) => (Math.abs(old - value) < 0.002 ? old : value));
     };
     const onScroll = () => (pending ||= requestAnimationFrame(read));
     root.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     read();
     return () => {
       root.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(pending);
     };
   }, []);
+  const progress = passed / 2;
   const prologue = useCopy(PROLOGUE);
   const milestones = useCopy(MILESTONES);
   const hint = useCopy(RAIL);
   const rail = useRef<HTMLDivElement>(null);
   const [travel, setTravel] = useState(0);
+  // 两头留的那一格有多宽
+  const gap = useRef<HTMLDivElement>(null);
+  const [pad, setPad] = useState(0);
   // 横向走到了哪里（0 到 1），底部的进度线照它画
   const [along, setAlong] = useState(0);
   useEffect(() => {
-    const measure = () => setTravel(Math.max(0, (strip.current?.scrollWidth ?? 0) - window.innerWidth));
+    const measure = () => {
+      setTravel(Math.max(0, (strip.current?.scrollWidth ?? 0) - window.innerWidth));
+      setPad(gap.current?.offsetWidth ?? 0);
+    };
     measure();
     const watch = new ResizeObserver(measure);
     if (strip.current) watch.observe(strip.current);
@@ -104,15 +112,15 @@ export function Prologue() {
       window.removeEventListener("resize", measure);
     };
   }, []);
-  // 页面照常滚过这一段，不停留：滚动时时间线只跟着左右移动一屏高那么远，其余由访客自己横向滑动
+  // 页面照常滚过这一段，不停留：滚动时时间线只跟着左右移动两格那么远（进屏一格、出屏一格），其余由访客自己横向滑动
   const nudged = useRef(0);
   useEffect(() => {
     const box = rail.current;
     if (!box) return;
-    const want = progress * Math.min(travel, window.innerHeight);
+    const want = passed * pad;
     box.scrollLeft += want - nudged.current;
     nudged.current = want;
-  }, [progress, travel]);
+  }, [passed, pad]);
   const step = (direction: 1 | -1) => rail.current?.scrollBy({ left: direction * window.innerWidth * 0.7, behavior: "smooth" });
   // 鼠标按住拖动（触屏与触控板本来就能横向滑）
   const drag = useRef<{ x: number; left: number } | null>(null);
@@ -136,6 +144,7 @@ export function Prologue() {
           onDragStart={(event) => event.preventDefault()}
         >
         <div ref={strip} className="relative flex h-full w-max items-center select-none">
+          <div ref={gap} aria-hidden className="w-[34vw] max-w-[520px] min-w-[400px] shrink-0 max-md:w-[78vw] max-md:min-w-0" />
           <div className="w-[52vw] shrink-0 pr-[6vw] pl-[max(48px,calc((100vw-1320px)/2+48px))] max-md:w-[100vw] max-md:pr-8 max-md:pl-5">
             <Kicker>{prologue.kicker}</Kicker>
             <h2 className="epic mt-7 text-[76px] leading-[1.12] max-md:text-[40px] en:text-[52px] en:max-md:text-[30px]">
@@ -166,6 +175,7 @@ export function Prologue() {
             </p>
             <p className="sr-only">{prologue.visionSpoken}</p>
           </div>
+          <div aria-hidden className="w-[34vw] max-w-[520px] min-w-[400px] shrink-0 max-md:w-[78vw] max-md:min-w-0" />
         </div>
         </div>
         <div className="absolute inset-x-0 bottom-10 mx-auto max-w-[1320px] px-12 max-md:bottom-6 max-md:px-5">
