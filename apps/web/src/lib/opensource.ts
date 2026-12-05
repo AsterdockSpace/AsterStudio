@@ -50,8 +50,8 @@ export const PROJECTS: Project[] = [
   {
     mark: "AsterLab",
     role: "仿真、分层控制与数据",
-    repo: null,
-    status: "筹备开放",
+    repo: `${GITHUB}/AsterLab`,
+    status: "已开放 · 一代机与默认场景",
     about: "七自由度尺蠖机器人的仿真控制台，物理由 MuJoCo 计算：末端逆解、碰撞检查、轨迹执行与支撑交接；其上是六层控制栈、技能与任务编排、示范生成与数据集导出、策略服务与闭环评测。",
     features: ["自由漂浮基座动力学", "七轴逆解与无碰撞规划", "安全壳与意图接口", "技能与任务编排", "示范生成与 LeRobot 导出", "策略服务与闭环评测", "带误差实验台的锚点标定"],
     shots: [

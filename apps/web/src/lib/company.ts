@@ -3,7 +3,7 @@
  */
 
 /** 开源仓库所在的 GitHub 账号或组织；仓库迁移时只改这一处与 README 里的链接。 */
-export const GITHUB = "https://github.com/AsterDockSpace";
+export const GITHUB = "https://github.com/AsterdockSpace";
 export const CONTACT = "contact@asterdock.com";
 export const LEGAL_NAME = "星坞空间（北京）科技有限公司";
 

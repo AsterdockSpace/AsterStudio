@@ -11,8 +11,8 @@
 
 <p align="center">
   ASTERDOCK SPACE 开源计划 · 面向具身智能的空间机器人仿真、控制与训练平台<br>
-  <a href="https://github.com/AsterDockSpace/AsterStudio">AsterStudio</a> 训练、评测与星地运控 ·
-  AsterLab 仿真、分层控制与数据（筹备开放）
+  <a href="https://github.com/AsterdockSpace/AsterStudio">AsterStudio</a> 训练、评测与星地运控 ·
+  <a href="https://github.com/AsterdockSpace/AsterLab">AsterLab</a> 仿真、分层控制与数据
 </p>
 
 ![二代机在轨托举标识牌](apps/web/public/shots/orbit-billboard.jpg)
@@ -44,12 +44,7 @@
 
 ![Landsat 8 星体表面，晨昏线上的对接](apps/web/public/shots/orbit-sunrise.jpg)
 
-自由漂浮基座的多体动力学、晨昏线上的极端光比、月面六分之一重力——同一条机械臂、同一套控制，换的只是环境。
-
-| | |
-| :-: | :-: |
-| ![玉兔号月球车表面作业](apps/web/public/shots/scene-lunar-rover.jpg) | ![自由漂浮基座的少扰动姿态](apps/web/public/shots/lab-free-floating.jpg) |
-| 月面：玉兔号车体上的锚点行走与路径回溯 | 在轨：基座自由漂浮，实时监测角动量与基座偏移 |
+自由漂浮基座的多体动力学、晨昏线上的极端光比、月面六分之一重力——同一条机械臂、同一套控制，换的只是环境。仿真引擎本身的画面见 [AsterLab](https://github.com/AsterdockSpace/AsterLab)。
 
 ## 先在地面走完全程
 
@@ -57,16 +52,13 @@
 
 七轴逆解取姿态代价最小的解，无碰撞路径把活动端送到目标前 80 mm，再沿轴线直线对接。发往星上的每一份剧本先在地面预演：最小间隙、基座扰动、功耗、日光夹角四项逐一判越限，**通过才能签发**；幽灵臂把预演走过的位姿叠在实测上。
 
-| | |
-| :-: | :-: |
-| ![星地运控：通联与盲区](apps/web/public/shots/mission-landsat.jpg) | ![AsterLab 仿真运行](docs/images/sim-stage.gif) |
-| 隔着时延与测控盲区指挥，地面所见始终标明落后星上多少 | 对接、锁紧、换支撑，一步一步走过卫星表面 |
+<p align="center"><img src="docs/images/sim-stage.gif" alt="对接、锁紧、换支撑" width="720"></p>
 
 ## 任何航天器都是场景
 
-![技能与任务：太阳翼卡滞与辅助展开](apps/web/public/shots/scene-solar-wing.jpg)
+![Landsat 8 星体表面的星地运控](apps/web/public/shots/mission-landsat.jpg)
 
-外部的 STEP / GLB 模型导入即成场景，锚点自动排布，对接通道逐个校核。行走、抵近观察、取放工具、抓取模块、力控插拔、太阳翼卡滞时辅助展开——技能排成任务，失败了按规程重试或交还人工。
+外部的 STEP / GLB 模型导入即成场景，锚点自动排布，对接通道逐个校核；导入之后，回放、运控、遥操作各页直接可用。隔着时延与测控盲区指挥时，地面所见始终标明落后星上多少。
 
 ## 数据从操作中来
 
@@ -114,7 +106,7 @@ AsterWorm 0.0.3 是内部里程碑：四款模型，三类未见布置各 200 �
 
 <sub>
 
-**本仓库现在放的是官网**（`apps/web`，纯静态）：`cd apps/web && pnpm install && pnpm dev`，需要 Node.js 22+。平台各页与 AsterLab 分批开放，上面的画面取自内部版本。
+**本仓库现在放的是官网**（`apps/web`，纯静态）：`cd apps/web && pnpm install && pnpm dev`，需要 Node.js 22+。平台各页分批开放，上面的画面取自内部版本；仿真与控制引擎见 [AsterLab](https://github.com/AsterdockSpace/AsterLab)。
 
 代码以 [Apache-2.0](LICENSE) 开源；品牌标识与图片视频不在许可之内，出处见 [SOURCES.md](apps/web/public/SOURCES.md)。© 2026 星坞空间（北京）科技有限公司
 
