@@ -15,7 +15,7 @@ import { Strategy } from "./home/Strategy";
 import { Dockyard, Frontier, Robot } from "./home/Story";
 
 /** 页内各段，顶栏与页脚按这个次序列出；段名见 lib/company.ts 的 NAV */
-const SECTIONS = ["dream", "dock", "robot", "simulation", "models", "strategy", "ecosystem", "opensource"] as const;
+const SECTIONS = ["dream", "dock", "ecosystem", "robot", "simulation", "models", "strategy", "opensource"] as const;
 
 /** 全屏展示的开关：演示与录屏用。 */
 function FullscreenButton() {
@@ -35,8 +35,8 @@ function FullscreenButton() {
 }
 
 /**
- * 星坞空间的官网（开源版）。自上而下：首屏、序章（横向展开的七十年）、太空船坞、无人之境、锚点一号、仿真、
- * 物理 AI（报告版式）、作业疆域与预研、生态全景（下滑运镜）、开源计划与结语。各段的文字在 lib/company.ts 与 lib/opensource.ts。
+ * 星坞空间的官网（开源版）。自上而下：首屏、序章（横向展开的七十年）、太空船坞、生态全景（下滑运镜）、无人之境、锚点一号、仿真、
+ * 物理 AI（报告版式）、作业疆域与预研、开源计划与结语。各段的文字在 lib/company.ts 与 lib/opensource.ts。
  * 页面是纯静态的：原先实时渲染的仿真画面在这里是录像（public/media/sim-*.mp4）。中英两版，顶栏右侧（手机上在菜单按钮旁与菜单里）切换（lib/i18n.ts）。
  */
 export function Home() {
@@ -118,13 +118,13 @@ export function Home() {
       <Prologue />
       <Dockyard />
       <Drift {...drifts.foothold} />
+      <Ecosystem />
       <Frontier />
       <Robot />
       <Simulation />
       <Model />
       <Drift {...drifts.moon} reverse />
       <Strategy />
-      <Ecosystem />
       <Drift {...drifts.together} />
       <OpenSource />
       <Closing />
