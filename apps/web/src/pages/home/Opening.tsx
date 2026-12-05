@@ -66,7 +66,27 @@ const RAIL: Text<{ label: string; back: string; forward: string }> = {
 export function Prologue() {
   const section = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
-  const progress = usePin(section);
+  // 这一段滚过视口的进度：刚从下方露头是 0，完全从上方离开是 1。不钉住页面，只拿它让时间线左右微动
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const element = section.current;
+    const root = element?.closest("[data-scroller]");
+    if (!element || !root) return;
+    let pending = 0;
+    const read = () => {
+      pending = 0;
+      const box = element.getBoundingClientRect();
+      const value = Math.min(1, Math.max(0, (window.innerHeight - box.top) / (window.innerHeight + box.height)));
+      setProgress((old) => (Math.abs(old - value) < 0.002 ? old : value));
+    };
+    const onScroll = () => (pending ||= requestAnimationFrame(read));
+    root.addEventListener("scroll", onScroll, { passive: true });
+    read();
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(pending);
+    };
+  }, []);
   const prologue = useCopy(PROLOGUE);
   const milestones = useCopy(MILESTONES);
   const hint = useCopy(RAIL);
@@ -85,12 +105,12 @@ export function Prologue() {
       window.removeEventListener("resize", measure);
     };
   }, []);
-  // 往下滚只把时间线带出一小段（约三成屏宽），提示后面还有；其余的由访客自己横向滑动，页面不在这里久留
+  // 页面照常滚过这一段，不停留：滚动时时间线只跟着左右微动一点（约一成半屏宽），其余由访客自己横向滑动
   const nudged = useRef(0);
   useEffect(() => {
     const box = rail.current;
     if (!box) return;
-    const want = progress * Math.min(travel, window.innerWidth * 0.3);
+    const want = progress * Math.min(travel, window.innerWidth * 0.14);
     box.scrollLeft += want - nudged.current;
     nudged.current = want;
   }, [progress, travel]);
@@ -98,8 +118,8 @@ export function Prologue() {
   // 鼠标按住拖动（触屏与触控板本来就能横向滑）
   const drag = useRef<{ x: number; left: number } | null>(null);
   return (
-    <section id="dream" ref={section} className="relative h-[180vh] border-t border-line">
-      <div className="sticky top-0 h-dvh overflow-hidden">
+    <section id="dream" ref={section} className="relative h-dvh min-h-[640px] border-t border-line">
+      <div className="relative h-full overflow-hidden">
         <img src={asset("/media/bg-moon-rim.jpg")} alt="" className="absolute inset-x-0 bottom-0 w-full object-cover will-change-transform" style={{ transform: `translate3d(0, ${(1 - progress) * 18}%, 0) scale(${1.05 + progress * 0.1})` }} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black via-black/40 to-black/30" />
         <div

@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { asset } from "@/lib/asset";
@@ -506,6 +506,24 @@ class Fade {
  * 下滑进度在绘制循环里直接读，叠在画面上的文字也在循环里直接改写样式，滚动时不重绘组件。
  */
 export function Ecosystem() {
+  // 三维画面要取几张大贴图：滚到附近才建，不和首屏抢带宽。地址里要求巡览时直接建
+  const box = useRef<HTMLElement>(null);
+  const [armed, setArmed] = useState(() => new URLSearchParams(window.location.search).get("tour") === "ecosystem");
+  useEffect(() => {
+    const element = box.current;
+    if (armed || !element) return;
+    const watch = new IntersectionObserver(([entry]) => entry?.isIntersecting && setArmed(true), { root: element.closest("[data-scroller]"), rootMargin: "150% 0px 150% 0px" });
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, [armed]);
+  return armed ? <Panorama /> : <section id="ecosystem" ref={box} className="h-[440vh] bg-black" />;
+}
+
+function Panorama() {
+  // 全景完整展开之后把这一段收成一屏高：不再占着几屏的滚动行程
+  const [compact, setCompact] = useState(false);
+  // 巡览时的进度由巡览自己给，不看滚动位置（收成一屏之后已经没有可滚的行程）
+  const forced = useRef<number | null>(null);
   const section = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const labels = useRef<(HTMLDivElement | null)[]>([]);
@@ -539,6 +557,7 @@ export function Ecosystem() {
     if (!scroller || !box) return;
     // 这一段在滚动容器里的进度对应的滚动位置，每次按当前布局现算
     const place = (progress: number) => {
+      forced.current = progress;
       const top = box.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
       const want = top + Math.max(0, box.offsetHeight - window.innerHeight) * progress;
       if (Math.abs(scroller.scrollTop - want) > 0.5) scroller.scrollTop = want;
@@ -586,6 +605,7 @@ export function Ecosystem() {
       delete document.documentElement.dataset.touring;
       stopTour.current = null;
       acting.current = null;
+      forced.current = null;
       sweeping.current = null;
       setSwept(null);
       setAct(null);
@@ -614,6 +634,17 @@ export function Ecosystem() {
     } else go();
   }, []);
   useEffect(() => () => stopTour.current?.(), []);
+  useLayoutEffect(() => {
+    const scroller = document.querySelector<HTMLElement>("[data-scroller]");
+    const element = section.current;
+    if (!compact || !scroller || !element) return;
+    const rect = element.getBoundingClientRect();
+    // 收之前视口还钉在这一段里：对到顶边。已经滚过去了的，按少掉的高度把位置补回来
+    const top = rect.top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    const shrunk = window.innerHeight * 3.4;
+    if (scroller.scrollTop <= top + shrunk) scroller.scrollTop = top;
+    else scroller.scrollTop -= shrunk;
+  }, [compact]);
   const copy = useCopy(PANORAMA);
   const services = useCopy(ECOSYSTEM);
   // 地址里要求巡览时，等画面载入后开始
@@ -816,6 +847,7 @@ export function Ecosystem() {
     };
     let wasFormed = false;
     let settled = false;
+    let compacted = false;
     let last = performance.now();
     const started = last;
     let frame = 0;
@@ -827,10 +859,15 @@ export function Ecosystem() {
       last = now;
       const time = (now - started) / 1000;
       const rect = box.getBoundingClientRect();
-      const scrolled = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+      const travelled = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+      const scrolled = acting.current != null && forced.current != null ? forced.current : travelled;
       // 全景完整展开之后就留在那里：再往回滚也不退回开场的近景（巡览自己控制进度，不受此限）
       if (scrolled >= SETTLED) settled = true;
       const progress = settled && acting.current == null ? Math.max(scrolled, SETTLED) : scrolled;
+      if (settled && acting.current == null && !compacted) {
+        compacted = true;
+        setCompact(true);
+      }
       const picked = chosen.current;
       if (progress > FORMED !== wasFormed) {
         wasFormed = progress > FORMED;
@@ -989,7 +1026,7 @@ export function Ecosystem() {
   }, []);
 
   return (
-    <section id="ecosystem" ref={section} className="relative h-[440vh] bg-black">
+    <section id="ecosystem" ref={section} className={`relative bg-black ${compact ? "h-dvh" : "h-[440vh]"}`}>
       <div className="sticky top-0 h-dvh overflow-hidden">
         <div ref={host} className="absolute inset-0" />
         <div className="pointer-events-none absolute inset-0">

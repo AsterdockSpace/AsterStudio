@@ -82,7 +82,7 @@ export function Clip({ src, className = "", position = "50% 50%" }: { src: strin
   }, [near]);
   return (
     <div ref={box} className={`overflow-hidden bg-black ${className}`}>
-      <video ref={video} src={near ? asset(src) : undefined} poster={asset(src.replace(/\.mp4$/, ".jpg"))} muted loop playsInline preload="none" className="size-full object-cover" style={{ objectPosition: position }} />
+      <video ref={video} src={near ? asset(src) : undefined} poster={near ? asset(src.replace(/\.mp4$/, ".jpg")) : undefined} muted loop playsInline preload="none" className="size-full object-cover" style={{ objectPosition: position }} />
     </div>
   );
 }

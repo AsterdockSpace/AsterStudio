@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-<h1 align="center">AsterStudio · AsterLab</h1>
+<h1 align="center">AsterStudio</h1>
 
 <p align="center"><b>让机器在太空学会工作，让人类去往更远的深空。</b></p>
 

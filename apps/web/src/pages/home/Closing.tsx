@@ -38,7 +38,7 @@ export function Footer({ sections, jump }: { sections: [string, string][]; jump:
   const legal = useCopy(LEGAL_NAME);
   return (
     <footer className="relative overflow-hidden border-t border-white/10 bg-black">
-      <img src={asset("/media/bg-moon-surface.jpg")} alt="" className="pointer-events-none absolute inset-x-0 bottom-0 h-[75%] w-full object-cover object-top opacity-25" />
+      <img src={asset("/media/bg-moon-surface.jpg")} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-x-0 bottom-0 h-[75%] w-full object-cover object-top opacity-25" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black via-black/75 to-transparent" />
       <div className="relative mx-auto max-w-[1320px] px-12 pt-20 pb-10 max-md:px-5 max-md:pt-14 max-md:pb-8">
         <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-16 max-md:grid-cols-1 max-md:gap-10">

@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-<h1 align="center">AsterStudio · AsterLab</h1>
+<h1 align="center">AsterStudio</h1>
 
 <p align="center"><b>Let machines learn to work in space, so people can reach deeper into it.</b></p>
 

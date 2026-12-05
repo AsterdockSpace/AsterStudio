@@ -46,7 +46,7 @@ export function Simulation() {
   ];
   return (
     <section id="simulation" ref={section} className="relative h-dvh min-h-[640px] overflow-hidden bg-black">
-      <video ref={video} src={near ? asset("/media/sim-stage.mp4") : undefined} poster={asset("/media/sim-stage.jpg")} muted loop playsInline preload="none" className="absolute inset-0 size-full object-cover" />
+      <video ref={video} src={near ? asset("/media/sim-stage.mp4") : undefined} poster={near ? asset("/media/sim-stage.jpg") : undefined} muted loop playsInline preload="none" className="absolute inset-0 size-full object-cover" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/85 to-transparent" />
       {/* 左半边垫一层暗色：卫星的太阳翼和夜景灯光都比黑底亮，字压在上面要读得清 */}
