@@ -5,8 +5,8 @@ import { Reveal, useNear, useScrollStyle } from "@/ui/motion";
 /** 段落的小标：等宽、全大写、拉开字距，前面一条短线。 */
 export function Kicker({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`mono flex items-center gap-3 text-[11.5px] tracking-[0.28em] text-fg/55 uppercase ${className}`}>
-      <span className="h-px w-8 bg-fg/40" />
+    <div className={`mono flex items-center gap-3 text-[11.5px] tracking-[0.28em] text-fg/55 uppercase max-md:text-[10.5px] max-md:tracking-[0.16em] ${className}`}>
+      <span className="h-px w-8 shrink-0 bg-fg/40 max-md:w-5" />
       {children}
     </div>
   );
@@ -15,12 +15,12 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 /** 一段的标题区：小标、标题、一段说明，标题里可以夹空心字。 */
 export function Heading({ kicker, title, children, wide = false }: { kicker: string; title: ReactNode; children?: ReactNode; wide?: boolean }) {
   return (
-    <Reveal className={wide ? "grid grid-cols-[auto_minmax(0,1fr)] items-end gap-20" : ""}>
+    <Reveal className={wide ? "grid grid-cols-[auto_minmax(0,1fr)] items-end gap-20 max-md:block" : ""}>
       <div>
         <Kicker>{kicker}</Kicker>
-        <h2 className={`epic mt-6 text-[56px] leading-[1.15] ${wide ? "whitespace-nowrap" : ""}`}>{title}</h2>
+        <h2 className={`epic mt-6 text-[56px] leading-[1.15] max-md:text-[32px] max-md:leading-[1.25] ${wide ? "whitespace-nowrap max-md:whitespace-normal" : ""}`}>{title}</h2>
       </div>
-      {children && <p className={`text-[16px] leading-[2] text-fg/70 ${wide ? "pb-2" : "mt-7 max-w-[620px]"}`}>{children}</p>}
+      {children && <p className={`text-[16px] leading-[2] text-fg/70 max-md:text-[14.5px] max-md:leading-[1.9] ${wide ? "pb-2 max-md:mt-5" : "mt-7 max-w-[620px]"}`}>{children}</p>}
     </Reveal>
   );
 }

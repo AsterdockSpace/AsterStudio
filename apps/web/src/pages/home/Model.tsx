@@ -66,14 +66,14 @@ export function Model() {
         <Parallax src={asset("/media/bg-earth-limb.jpg")} className="absolute inset-0 opacity-55" position="50% 20%" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-[#050506]/70 to-[#050506]" />
       </div>
-      <div className="relative mx-auto max-w-[1120px] px-12 pt-40 pb-36">
+      <div className="relative mx-auto max-w-[1120px] px-12 pt-40 pb-36 max-md:px-5 max-md:pt-28 max-md:pb-24">
         {/* 报告式的题头：标题、副题与点线目录 */}
         <Reveal className="text-center">
-          <div className="mono text-[11.5px] tracking-[0.28em] text-fg/60 uppercase">AsterWorm · Milestone 0.0.3 · 太空物理 AI</div>
-          <h2 className="epic mx-auto mt-8 max-w-[880px] text-[56px] leading-[1.2]">在群星与舱壁之间行走的物理智能</h2>
-          <p className="mx-auto mt-6 max-w-[680px] text-[16px] leading-[1.8] text-fg/65">七自由度尺蠖机器人的多模态接触模型系列。米级转移交给几何，最后 120 毫米交给视觉、深度与力觉——两者受同一层安全包络约束。</p>
+          <div className="mono text-[11.5px] tracking-[0.28em] text-fg/60 uppercase max-md:text-[10px] max-md:tracking-[0.14em]">AsterWorm · Milestone 0.0.3 · 太空物理 AI</div>
+          <h2 className="epic mx-auto mt-8 max-w-[880px] text-[56px] leading-[1.2] max-md:mt-6 max-md:text-[30px] max-md:leading-[1.3]">在群星与舱壁之间行走的物理智能</h2>
+          <p className="mx-auto mt-6 max-w-[680px] text-[16px] leading-[1.8] text-fg/65 max-md:text-[14.5px]">七自由度尺蠖机器人的多模态接触模型系列。米级转移交给几何，最后 120 毫米交给视觉、深度与力觉——两者受同一层安全包络约束。</p>
         </Reveal>
-        <Reveal delay={150} className="mx-auto mt-16 max-w-[520px]">
+        <Reveal delay={150} className="mx-auto mt-16 max-w-[520px] max-md:mt-10">
           {["轨道之上的无根之境", "分层物理智能", "无辅助闭环评测", "通往 1.0"].map((name, n) => (
             <div key={name} className="flex items-baseline gap-3 py-1.5">
               <span className="mono text-[12px] text-fg/45">[{n + 1}]</span>
@@ -84,7 +84,7 @@ export function Model() {
         </Reveal>
 
         {/* 读数 */}
-        <Reveal className="mt-20 grid grid-cols-4 border-y" style={{ borderColor: RULE }}>
+        <Reveal className="mt-20 grid grid-cols-4 border-y max-md:mt-12 max-md:grid-cols-2" style={{ borderColor: RULE }}>
           {(
             [
               [(lead.overall.rate * 100).toFixed(1), "%", "闭环成功率", `${fullName(lead.model)} · ${int(lead.attempts)} 局`],
@@ -93,10 +93,10 @@ export function Model() {
               [int(TOTALS.attempts), "局", "累计闭环评测", `${TOTALS.formal} 次正式评测 · 关闭对接辅助`],
             ] as const
           ).map(([value, unit, label, note], n) => (
-            <div key={label} className={`px-6 py-8 ${n ? "border-l" : ""}`} style={{ borderColor: HAIR }}>
+            <div key={label} className={`px-6 py-8 max-md:px-4 max-md:py-6 ${n ? "border-l" : ""} ${n === 2 ? "max-md:border-l-0" : ""} ${n >= 2 ? "max-md:border-t" : ""}`} style={{ borderColor: HAIR }}>
               <div className="mono text-[11px] tracking-[0.2em] text-fg/50 uppercase">{label}</div>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="num text-[50px] leading-none font-extralight">{value}</span>
+                <span className="num text-[50px] leading-none font-extralight max-md:text-[32px]">{value}</span>
                 <span className="mono text-[13px] text-fg/50">{unit}</span>
               </div>
               <div className="mt-3 text-[12px] text-fg/40">{note}</div>
@@ -106,7 +106,7 @@ export function Model() {
 
         <Chapter no="01" title="轨道之上的无根之境">
           <P>地面工业机械臂的一切控制假设，都建立在混凝土地基无穷大的转动惯量之上。进入轨道，这个前提就不复存在。</P>
-          <div className="mt-10 grid grid-cols-3 gap-4">
+          <div className="mt-10 grid grid-cols-3 gap-4 max-md:mt-8 max-md:grid-cols-1">
             {[
               ["微重力下的动量与反力", "一端锁在自由漂浮的航天器上，机械臂的每一次加速都会把反作用力矩注入星体；末端与导向锥的一次硬碰撞，就可能扰动姿态，激起太阳翼的低频振动。"],
               ["晨昏线上的极端光比", "航天器每九十分钟经历一次昼夜。直射光在隔热组件与对接环上激起强烈眩光，背光一侧几乎全黑，单一视觉线索随时会丢失目标。"],
@@ -128,13 +128,13 @@ export function Model() {
           <P>试图用一张端到端网络接管从米级摆动到毫牛米级锁紧的全过程，既浪费样本，也给不出防碰撞的保证。AsterWorm 把控制分成六层，每一层守住一件事。</P>
           <Figure no="图 1" caption="六层控制栈与末端 120 mm 捕获漏斗。策略运行于独立进程，其动作经单一客户端逐帧转为控制意图提交安全壳——神经网络没有绕过 L1 的通道。">
             <FigTitle title="六层控制栈（L5–L0）与 120 mm 视觉—力觉捕获漏斗" sub="CLASSICAL GEOMETRY (> 120 mm) · EMBODIED AI FUNNEL (≤ 120 mm, 10 Hz) · DETERMINISTIC L1 SAFETY ENVELOPE" />
-            <div className="mt-5 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-4">
+            <div className="mt-5 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-4 max-md:grid-cols-1">
               <div className="space-y-2">
                 {LAYERS.map((layer) => {
                   const policy = layer.id === "L2";
                   const shell = layer.id === "L1";
                   return (
-                    <div key={layer.id} className="grid grid-cols-[48px_minmax(0,1fr)_86px] border" style={{ borderColor: RULE, background: policy ? "rgb(143 191 172 / 0.1)" : shell ? "rgb(255 255 255 / 0.04)" : PLATE }}>
+                    <div key={layer.id} className="grid grid-cols-[48px_minmax(0,1fr)_86px] border max-md:grid-cols-[40px_minmax(0,1fr)_66px]" style={{ borderColor: RULE, background: policy ? "rgb(143 191 172 / 0.1)" : shell ? "rgb(255 255 255 / 0.04)" : PLATE }}>
                       <div className="mono flex items-center justify-center border-r text-[12.5px] font-semibold" style={{ borderColor: RULE, background: policy ? SAGE : shell ? "repeating-linear-gradient(135deg, rgb(255 255 255 / 0.32) 0 1px, transparent 1px 6px)" : "rgb(255 255 255 / 0.05)", color: policy ? "#0a0a0a" : INK }}>
                         {layer.id}
                       </div>
@@ -144,7 +144,7 @@ export function Model() {
                           {layer.guard}
                         </div>
                       </div>
-                      <div className="mono flex items-center justify-end pr-4 text-[11px]" style={{ color: MUTED }}>
+                      <div className="mono flex items-center justify-end pr-4 text-[11px] max-md:pr-2.5 max-md:text-[10px]" style={{ color: MUTED }}>
                         {layer.rate}
                       </div>
                     </div>
@@ -164,7 +164,7 @@ export function Model() {
           <Figure no="图 3" caption="推理延迟与锁紧位置误差。圆的大小是综合通过率；虚线为机械锁紧的 2 mm 径向公差，全部模型都在公差之内。">
             <Scatter runs={learned} />
           </Figure>
-          <Reveal className="mt-14 grid grid-cols-4 gap-3">
+          <Reveal className="mt-14 grid grid-cols-4 gap-3 max-md:mt-10 max-md:grid-cols-2">
             {WORKBENCH.map(([image, name]) => (
               <figure key={image}>
                 <img src={asset(image)} alt={name} loading="lazy" decoding="async" className="aspect-[16/10] w-full border object-cover object-top opacity-85" style={{ borderColor: RULE }} />
@@ -190,11 +190,11 @@ export function Model() {
 /** 报告式的小节：等宽编号、一条发丝线、标题，正文收在窄栏里。 */
 function Chapter({ no, title, children }: { no: string; title: string; children: ReactNode }) {
   return (
-    <div data-stop className="mt-28 scroll-mt-24">
+    <div data-stop className="mt-28 scroll-mt-24 max-md:mt-20">
       <Reveal className="mx-auto max-w-[760px]">
         <div className="mono text-[12px] text-fg/45">{no}</div>
         <div className="mt-2 h-px" style={{ background: RULE }} />
-        <h3 className="epic mt-7 text-[34px] leading-[1.3]">{title}</h3>
+        <h3 className="epic mt-7 text-[34px] leading-[1.3] max-md:mt-5 max-md:text-[24px]">{title}</h3>
       </Reveal>
       {children}
     </div>
@@ -203,7 +203,7 @@ function Chapter({ no, title, children }: { no: string; title: string; children:
 
 function P({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <Reveal className={`mx-auto mt-6 max-w-[760px] text-[16px] leading-[2] ${className}`} style={{ color: BODY }}>
+    <Reveal className={`mx-auto mt-6 max-w-[760px] text-[16px] leading-[2] max-md:text-[14.5px] max-md:leading-[1.9] ${className}`} style={{ color: BODY }}>
       <p>{children}</p>
     </Reveal>
   );
@@ -212,12 +212,12 @@ function P({ children, className = "" }: { children: ReactNode; className?: stri
 /** 图：点阵底板、发丝线框，图注居中写在框下。 */
 function Figure({ no, caption, children }: { no: string; caption: string; children: ReactNode }) {
   return (
-    <Reveal className="mt-12">
+    <Reveal className="mt-12 max-md:mt-8">
       <figure>
-        <div className="border p-7" style={{ borderColor: RULE, background: `radial-gradient(rgb(255 255 255 / 0.07) 0.8px, transparent 0.8px) 0 0 / 14px 14px, ${PLATE}` }}>
+        <div className="border p-7 max-md:overflow-x-auto max-md:p-4" style={{ borderColor: RULE, background: `radial-gradient(rgb(255 255 255 / 0.07) 0.8px, transparent 0.8px) 0 0 / 14px 14px, ${PLATE}` }}>
           {children}
         </div>
-        <figcaption className="mx-auto mt-4 max-w-[820px] text-center text-[12.5px] leading-[1.85]" style={{ color: MUTED }}>
+        <figcaption className="mx-auto mt-4 max-w-[820px] text-center text-[12.5px] leading-[1.85] max-md:text-left max-md:text-[12px]" style={{ color: MUTED }}>
           <b className="font-medium" style={{ color: INK }}>
             {no}：
           </b>
@@ -302,7 +302,7 @@ function Bars({ runs }: { runs: Run[] }) {
   const bar = Math.min(30, (span - 40) / runs.length);
   const y = (rate: number) => bottom - rate * (bottom - top);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-md:min-w-[760px]">
       <defs>
         <pattern id="m-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="6" stroke={INK} strokeWidth="0.9" />
@@ -389,7 +389,7 @@ function Scatter({ runs }: { runs: Run[] }) {
   const x = (ms: number) => left + (ms / most) * (W - left - right);
   const y = (mm: number) => bottom - (mm / 2.4) * (bottom - top);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-md:min-w-[760px]">
       <text x="0" y="16" fontSize="14.5" fontWeight={400} fill={INK}>
         推理延迟（ms）与锁紧位置误差（mm）谱系
       </text>
@@ -456,7 +456,7 @@ function Ladder() {
   const x = (month: number) => left + (month / 13) * (W - left - right);
   const months = ["11 月", "12 月", "1 月", "2 月", "3 月", "4 月", "5 月", "6 月", "7 月", "8 月", "9 月", "10 月", "11 月", "12 月"];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-md:min-w-[760px]">
       <text x="0" y="16" fontSize="14.5" fontWeight={400} fill={INK}>
         模型版本（建议节奏）
       </text>

@@ -42,6 +42,12 @@ const WIDE_TARGET = new THREE.Vector3(0.1, 4.8, 0);
 const WIDE_FOV = 17.4;
 const SHELF_TARGET = new THREE.Vector3(1.4, 4.68, 0.04);
 const SHELF_FOV = 19.4;
+/**
+ * 取景是按这个宽高比定的。窗口比它更窄（手机竖屏）时，把纵向视场角放大到横向看得见的范围不变，
+ * 地球、星坞与两圈轨道照样完整地落在画面里，多出来的是上下的天空。
+ */
+const FRAMED_ASPECT = 1.45;
+const framed = (fov: number, aspect: number) => (aspect >= FRAMED_ASPECT ? fov : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * (FRAMED_ASPECT / aspect))));
 /** 列表显示时内容向左让出的角度（弧度的正切），聚焦某一项时按机位远近换成平移 */
 const SHELF_SHIFT = 0.0657;
 /** 聚焦一项服务时机位离注视点的远近按全景的视场角缩放 */
@@ -836,7 +842,9 @@ export function Ecosystem() {
       const ease = pull < 0.5 ? 4 * pull ** 3 : 1 - (-2 * pull + 2) ** 3 / 2;
       const midTour = acting.current != null && acting.current !== "final";
       const listed = midTour ? 0 : span(progress, 0.55, 0.62);
-      shelf += (listed - shelf) * (1 - Math.exp(-dt * 3));
+      // 竖屏时列表排在画面底部，画面不必向左让
+      const narrow = camera.aspect < 1;
+      shelf += ((narrow ? 0 : listed) - shelf) * (1 - Math.exp(-dt * 3));
       wideTarget.lerpVectors(WIDE_TARGET, SHELF_TARGET, shelf);
       sunDisc.position.copy(WIDE_EYE).addScaledVector(sunward.lerpVectors(SUN_FULL, SUN_SHELF, shelf).normalize(), 180);
       wantEye.lerpVectors(closeEye, wideEye, ease);
@@ -871,7 +879,7 @@ export function Ecosystem() {
       }
       wantEye.sub(wantLook).applyAxisAngle(up, Math.sin(time * 0.07) * 0.027 * ease).add(wantLook);
       // 换目标时按时间走一条缓进缓出的曲线；到了之后紧跟目标（滚动时略带平滑），快慢按真实时间算
-      const wantFov = THREE.MathUtils.lerp(30, THREE.MathUtils.lerp(WIDE_FOV, SHELF_FOV, shelf), ease);
+      const wantFov = framed(THREE.MathUtils.lerp(30, THREE.MathUtils.lerp(WIDE_FOV, SHELF_FOV, shelf), ease), camera.aspect);
       const going = Math.min(1, (now - changed) / travel);
       if (going < 1) {
         const glide = going * going * going * (going * (going * 6 - 15) + 10);
@@ -983,38 +991,38 @@ export function Ecosystem() {
 
   return (
     <section id="ecosystem" ref={section} className="relative h-[440vh] bg-black">
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-dvh overflow-hidden">
         <div ref={host} className="absolute inset-0" />
         <div className="pointer-events-none absolute inset-0">
           {ECOSYSTEM.map((service, i) => (
-            <div key={service.no} ref={(el) => void (labels.current[i] = el)} className="mono absolute top-0 left-0 flex size-7 items-center justify-center rounded-full border text-[10.5px] text-fg" style={{ opacity: 0, borderColor: picked === service.no || hovered === service.no || swept === service.no ? "var(--accent)" : "rgb(255 255 255 / 0.7)", background: "rgb(0 0 0 / 0.55)" }}>
+            <div key={service.no} ref={(el) => void (labels.current[i] = el)} className="mono absolute top-0 left-0 flex size-7 items-center justify-center rounded-full border text-[10.5px] text-fg max-md:size-5 max-md:text-[8.5px]" style={{ opacity: 0, borderColor: picked === service.no || hovered === service.no || swept === service.no ? "var(--accent)" : "rgb(255 255 255 / 0.7)", background: "rgb(0 0 0 / 0.55)" }}>
               {String(service.no).padStart(2, "0")}
             </div>
           ))}
           {PLACES.map(([name], i) => (
-            <div key={name} ref={(el) => void (labels.current[ECOSYSTEM.length + i] = el)} className="mono absolute top-0 left-0 text-[11.5px] tracking-[0.2em] whitespace-nowrap text-white/75 [text-shadow:0_1px_6px_rgb(0_0_0)]" style={{ opacity: 0 }}>
+            <div key={name} ref={(el) => void (labels.current[ECOSYSTEM.length + i] = el)} className="mono absolute top-0 left-0 text-[11.5px] tracking-[0.2em] whitespace-nowrap text-white/75 [text-shadow:0_1px_6px_rgb(0_0_0)] max-md:text-[9.5px] max-md:tracking-[0.08em]" style={{ opacity: 0 }}>
               {name}
             </div>
           ))}
-          <div ref={(el) => void (labels.current[ECOSYSTEM.length + PLACES.length] = el)} className="mono absolute top-0 left-0 text-[11.5px] tracking-[0.2em] whitespace-nowrap text-white/60" style={{ opacity: 0 }}>
+          <div ref={(el) => void (labels.current[ECOSYSTEM.length + PLACES.length] = el)} className="mono absolute top-0 left-0 text-[11.5px] tracking-[0.2em] whitespace-nowrap text-white/60 max-md:text-[9.5px] max-md:tracking-[0.08em]" style={{ opacity: 0 }}>
             远期 · 月球轨道星坞
           </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/80 to-transparent" />
 
         {/* 开场的说明 */}
-        <div ref={hud} className="pointer-events-none absolute inset-x-0 top-28 transition-opacity duration-500">
+        <div ref={hud} className="pointer-events-none absolute inset-x-0 top-28 transition-opacity duration-500 max-md:top-20">
           {/* 俯视时平台的远端升到画面上方，标题压在桁架上：开场时给上面垫一层暗色，随说明一起淡出 */}
           <div className="absolute inset-x-0 -top-28 h-[440px] bg-gradient-to-b from-black via-black/70 to-transparent" />
-          <div className="relative mx-auto max-w-[1320px] px-12">
+          <div className="relative mx-auto max-w-[1320px] px-12 max-md:px-5">
             <div className="mono text-[11px] tracking-[0.3em] text-fg/50 uppercase">Node · Asterdock Platform</div>
-            <div className="epic mt-4 text-[44px] leading-[1.2]">
+            <div className="epic mt-4 text-[44px] leading-[1.2] max-md:text-[26px] max-md:leading-[1.3]">
               蜂窝桁架的星坞平台，
               <br />
               <span className="hollow">一节一节向外生长</span>
             </div>
             {!touring && (
-              <div className="mono mt-6 flex items-center gap-6 text-[11px] tracking-[0.2em] text-fg/45">
+              <div className="mono mt-6 flex items-center gap-6 text-[11px] tracking-[0.2em] text-fg/45 max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-3 max-md:text-[10.5px] max-md:tracking-[0.1em]">
                 <span className="flex items-center gap-3">
                   <span className="inline-block h-6 w-px animate-pulse bg-fg/50" />
                   向下滚动，镜头将拉远
@@ -1032,10 +1040,10 @@ export function Ecosystem() {
         {Object.entries(CAPTIONS).map(([key, caption]) => {
           const shown = act != null && String(act) === key;
           return (
-            <div key={key} aria-hidden={!shown} className="pointer-events-none absolute inset-x-0 top-28 transition-[opacity,transform] duration-700 ease-out" style={{ opacity: shown ? 1 : 0, transform: `translate3d(0, ${shown ? 0 : 18}px, 0)`, transitionDelay: shown ? "550ms" : "0ms" }}>
-              <div className="mx-auto max-w-[1320px] px-12">
-                <div className="mono text-[11px] tracking-[0.3em] text-fg/50 uppercase">{caption.kicker}</div>
-                <div className="epic mt-4 text-[44px] leading-[1.2] [text-shadow:0_2px_18px_rgb(0_0_0/0.6)]">
+            <div key={key} aria-hidden={!shown} className="pointer-events-none absolute inset-x-0 top-28 transition-[opacity,transform] duration-700 ease-out max-md:top-20" style={{ opacity: shown ? 1 : 0, transform: `translate3d(0, ${shown ? 0 : 18}px, 0)`, transitionDelay: shown ? "550ms" : "0ms" }}>
+              <div className="mx-auto max-w-[1320px] px-12 max-md:px-5">
+                <div className="mono text-[11px] tracking-[0.3em] text-fg/50 uppercase max-md:text-[10px] max-md:tracking-[0.12em]">{caption.kicker}</div>
+                <div className="epic mt-4 text-[44px] leading-[1.2] [text-shadow:0_2px_18px_rgb(0_0_0/0.6)] max-md:text-[26px] max-md:leading-[1.3]">
                   {caption.lead}
                   <br />
                   <span className="hollow">{caption.hollow}</span>
@@ -1046,35 +1054,37 @@ export function Ecosystem() {
         })}
 
         {/* 全景成形后的标题 */}
-        <div ref={title} className="pointer-events-none absolute inset-x-0 top-28" style={{ opacity: 0 }}>
-          <div className="mx-auto max-w-[1320px] px-12">
+        <div ref={title} className="pointer-events-none absolute inset-x-0 top-28 max-md:top-20" style={{ opacity: 0 }}>
+          <div className="mx-auto max-w-[1320px] px-12 max-md:px-5">
             <Kicker>Asterdock Ecosystem · 生态</Kicker>
-            <h2 className="epic mt-6 text-[60px] leading-[1.12]">
+            <h2 className="epic mt-6 text-[60px] leading-[1.12] max-md:mt-4 max-md:text-[32px]">
               星坞<span className="hollow">生态全景</span>
             </h2>
-            <p className="mt-5 max-w-[460px] text-[15px] leading-[1.95] text-fg/70">近地轨道的星座舰队，地球同步轨道的高价值单星，远方的月球轨道——星坞居于其间，让维修、建造与转运连成一张网。</p>
+            <p className="mt-5 max-w-[460px] text-[15px] leading-[1.95] text-fg/70 max-md:mt-3 max-md:text-[13px] max-md:leading-[1.8]">近地轨道的星座舰队，地球同步轨道的高价值单星，远方的月球轨道——星坞居于其间，让维修、建造与转运连成一张网。</p>
           </div>
         </div>
 
         {/* 右侧的服务列表：悬停时高亮这一项的航迹、弱化其余，点选后镜头聚焦。全景铺满全屏，列表下垫一层暗色 */}
-        <div ref={scrim} className="pointer-events-none absolute inset-y-0 right-0 w-[560px] bg-gradient-to-l from-black/80 via-black/45 to-transparent" style={{ opacity: 0 }} />
-        <div ref={list} className="absolute top-1/2 right-24 w-[260px] -translate-y-1/2" style={{ opacity: 0, pointerEvents: formed && (act == null || act === "final") ? "auto" : "none" }} onMouseLeave={() => setHovered(null)}>
-          <div className="mono mb-4 text-[10.5px] tracking-[0.24em] text-fg/45 uppercase">Services · 点选聚焦</div>
+        <div ref={scrim} className="pointer-events-none absolute inset-y-0 right-0 w-[560px] bg-gradient-to-l from-black/80 via-black/45 to-transparent max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:h-52 max-md:w-auto max-md:bg-gradient-to-t" style={{ opacity: 0 }} />
+        <div ref={list} className="absolute top-1/2 right-24 w-[260px] -translate-y-1/2 max-md:top-auto max-md:right-0 max-md:bottom-5 max-md:left-0 max-md:w-auto max-md:translate-y-0" style={{ opacity: 0, pointerEvents: formed && (act == null || act === "final") ? "auto" : "none" }} onMouseLeave={() => setHovered(null)}>
+          <div className="mono mb-4 text-[10.5px] tracking-[0.24em] text-fg/45 uppercase max-md:mb-3 max-md:px-5">Services · 点选聚焦</div>
+          <div className="max-md:flex max-md:gap-2 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none]">
           {ECOSYSTEM.map((service) => {
             const on = picked === service.no;
             const lit = hovered ?? picked ?? swept;
             const muted = lit != null && lit !== service.no;
             return (
-              <button key={service.no} onClick={() => setPicked(on ? null : service.no)} onMouseEnter={() => setHovered(service.no)} onFocus={() => setHovered(service.no)} onBlur={() => setHovered(null)} className={`block w-full border-t py-4 pl-4 text-left transition-all duration-500 ${on ? "border-accent bg-white/[0.05]" : hovered === service.no || swept === service.no ? "border-white/45 bg-white/[0.04]" : "border-white/12"} ${muted ? "opacity-40" : "opacity-100"}`}>
+              <button key={service.no} onClick={() => setPicked(on ? null : service.no)} onMouseEnter={() => setHovered(service.no)} onFocus={() => setHovered(service.no)} onBlur={() => setHovered(null)} className={`block w-full border-t py-4 pl-4 text-left transition-all duration-500 max-md:w-auto max-md:shrink-0 max-md:border max-md:px-3 max-md:py-2 ${on ? "border-accent bg-white/[0.05]" : hovered === service.no || swept === service.no ? "border-white/45 bg-white/[0.04]" : "border-white/12"} ${muted ? "opacity-40" : "opacity-100"}`}>
                 <div className="flex items-baseline gap-3">
                   <span className={`mono text-[11px] ${on ? "text-accent" : "text-fg/40"}`}>{String(service.no).padStart(2, "0")}</span>
-                  <span className="text-[17px] tracking-[0.06em]">{service.name}</span>
+                  <span className="text-[17px] tracking-[0.06em] max-md:text-[13.5px] max-md:whitespace-nowrap">{service.name}</span>
                 </div>
-                <p className={`mt-1.5 pl-7 text-[12.5px] leading-[1.7] transition-colors ${on ? "text-fg/80" : "text-fg/45"}`}>{service.about}</p>
+                <p className={`mt-1.5 pl-7 text-[12.5px] leading-[1.7] transition-colors max-md:hidden ${on ? "text-fg/80" : "text-fg/45"}`}>{service.about}</p>
               </button>
             );
           })}
-          <div className="mt-5 flex items-center justify-between">
+          </div>
+          <div className="mt-5 flex items-center justify-between max-md:mt-3 max-md:px-5">
             <button onClick={() => setPicked(null)} className={`mono text-[11px] tracking-[0.2em] transition-opacity ${picked == null ? "pointer-events-none opacity-0" : "text-fg/60 opacity-100 hover:text-fg"}`}>
               ← 回到全景
             </button>

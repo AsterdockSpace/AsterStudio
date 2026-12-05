@@ -98,7 +98,7 @@ export function Navigator({ sections }: { sections: [string, string][] }) {
   };
 
   return (
-    <nav aria-label="页内分段" className="fixed top-1/2 right-7 z-40 flex -translate-y-1/2 flex-col items-end gap-1 transition-opacity duration-700 in-data-touring:pointer-events-none in-data-touring:opacity-0">
+    <nav aria-label="页内分段" className="fixed top-1/2 right-7 z-40 flex -translate-y-1/2 flex-col items-end gap-1 max-md:hidden transition-opacity duration-700 in-data-touring:pointer-events-none in-data-touring:opacity-0">
       {all.map(([id, name], n) => (
         <button key={id} onClick={() => jump(id)} aria-label={name} className="group flex h-4 items-center gap-3">
           <span className={`mono text-[10.5px] tracking-[0.18em] whitespace-nowrap transition-opacity duration-300 ${n === active ? "text-fg/80 opacity-100" : "text-fg/60 opacity-0 group-hover:opacity-100"}`}>{name}</span>

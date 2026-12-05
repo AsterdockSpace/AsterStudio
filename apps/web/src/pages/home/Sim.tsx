@@ -42,42 +42,42 @@ export function Simulation() {
     ["关节力矩峰值", torque, "N·m"],
   ];
   return (
-    <section id="simulation" ref={section} className="relative h-screen min-h-[640px] overflow-hidden bg-black">
+    <section id="simulation" ref={section} className="relative h-dvh min-h-[640px] overflow-hidden bg-black">
       <video ref={video} src={near ? asset("/media/sim-stage.mp4") : undefined} poster={asset("/media/sim-stage.jpg")} muted loop playsInline preload="none" className="absolute inset-0 size-full object-cover" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/85 to-transparent" />
       {/* 左半边垫一层暗色：卫星的太阳翼和夜景灯光都比黑底亮，字压在上面要读得清 */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-28">
-        <div className="mx-auto max-w-[1320px] px-12">
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-black/85 via-black/45 to-transparent max-md:w-full max-md:bg-gradient-to-b max-md:from-black/80 max-md:via-black/20" />
+      <div className="pointer-events-none absolute inset-x-0 top-28 max-md:top-24">
+        <div className="mx-auto max-w-[1320px] px-12 max-md:px-5">
           <Kicker>AsterLab · 仿真控制台</Kicker>
-          <h2 className="epic mt-6 text-[56px] leading-[1.15]">
+          <h2 className="epic mt-6 text-[56px] leading-[1.15] max-md:text-[34px]">
             每个动作
             <br />
             <span className="hollow">在这里演练</span>
           </h2>
-          <p className="mt-6 max-w-[500px] text-[15.5px] leading-[1.95] text-fg/70">逆解、碰撞检查、轨迹执行与支撑交接，逐帧演算，分毫可溯。</p>
+          <p className="mt-6 max-w-[500px] text-[15.5px] leading-[1.95] text-fg/70 max-md:mt-4 max-md:text-[14px]">逆解、碰撞检查、轨迹执行与支撑交接，逐帧演算，分毫可溯。</p>
         </div>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-10">
-        <div className="mx-auto max-w-[1320px] px-12">
-          <div className="grid max-w-[900px] grid-cols-4 gap-8">
+      <div className="pointer-events-none absolute inset-x-0 bottom-10 max-md:bottom-6">
+        <div className="mx-auto max-w-[1320px] px-12 max-md:px-5">
+          <div className="grid max-w-[900px] grid-cols-4 gap-8 max-md:grid-cols-2 max-md:gap-x-5 max-md:gap-y-5">
             {readings.map(([label, value, unit]) => (
-              <div key={label} className="border-l border-white/25 pl-5">
+              <div key={label} className="border-l border-white/25 pl-5 max-md:pl-3">
                 <div className="mono text-[11px] tracking-[0.18em] text-fg/45">{label}</div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="num text-[40px] leading-none font-light">{value}</span>
+                  <span className="num text-[40px] leading-none font-light max-md:text-[24px]">{value}</span>
                   {unit && <span className="mono text-[11px] text-fg/45">{unit}</span>}
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-8 flex h-[2px] overflow-hidden bg-white/10">
+          <div className="mt-8 flex h-[2px] overflow-hidden bg-white/10 max-md:mt-6">
             {PHASES.map(([width, color], n) => (
               <div key={n} style={{ width: `${(width / TOTAL) * 100}%`, background: color, opacity: n < lit ? 0.95 : 0.25 }} />
             ))}
           </div>
-          <div className="mono mt-4 text-[10.5px] tracking-[0.16em] text-fg/35 uppercase">AsterLab 仿真录像 · 读数取自同一次运行 · 演示用的占位航天器</div>
+          <div className="mono mt-4 text-[10.5px] tracking-[0.16em] text-fg/35 uppercase max-md:text-[9.5px] max-md:leading-[1.8] max-md:tracking-[0.06em]">AsterLab 仿真录像 · 读数取自同一次运行 · 演示用的占位航天器</div>
         </div>
       </div>
     </section>

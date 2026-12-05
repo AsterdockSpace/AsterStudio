@@ -14,29 +14,29 @@ export function Hero() {
   const section = useRef<HTMLElement>(null);
   const leave = usePin(section, true);
   return (
-    <section id="top" ref={section} className="relative h-screen min-h-[720px] overflow-hidden">
+    <section id="top" ref={section} className="relative h-dvh min-h-[720px] overflow-hidden">
       <div className="absolute inset-0 will-change-transform" style={{ transform: `scale(${1 + leave * 0.28})` }}>
         <Sky />
       </div>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black via-black/70 to-transparent" />
-      <div className="relative mx-auto flex h-full max-w-[1320px] flex-col justify-center px-12 will-change-transform" style={{ transform: `translate3d(0, ${-leave * 22}vh, 0)`, opacity: 1 - leave * 1.6 }}>
+      <div className="relative mx-auto flex h-full max-w-[1320px] flex-col justify-center px-12 max-md:px-5 max-md:pb-28 will-change-transform" style={{ transform: `translate3d(0, ${-leave * 22}vh, 0)`, opacity: 1 - leave * 1.6 }}>
         <Kicker className="animate-[rise_1.4s_cubic-bezier(.2,.7,.2,1)_both]">星坞空间 · Asterdock Space</Kicker>
-        <h1 className="epic mt-8 text-[96px] leading-[1.06] tracking-[0.01em]">
+        <h1 className="epic mt-8 text-[96px] leading-[1.06] tracking-[0.01em] max-md:mt-6 max-md:text-[42px] max-md:leading-[1.14]">
           <span className="block animate-[rise_1.4s_.15s_cubic-bezier(.2,.7,.2,1)_both]">{TITLE[0]}</span>
           <span className="block animate-[rise_1.4s_.3s_cubic-bezier(.2,.7,.2,1)_both]">
             <span className="shine">{TITLE[1]}</span>
           </span>
         </h1>
-        <p className="mt-10 max-w-[600px] animate-[rise_1.4s_.45s_cubic-bezier(.2,.7,.2,1)_both] text-[18px] leading-[1.9] tracking-[0.04em] text-fg/85">{SUBTITLE}</p>
+        <p className="mt-10 max-w-[600px] animate-[rise_1.4s_.45s_cubic-bezier(.2,.7,.2,1)_both] text-[18px] leading-[1.9] tracking-[0.04em] text-fg/85 max-md:mt-6 max-md:text-[14.5px] max-md:leading-[1.8]">{SUBTITLE}</p>
       </div>
-      <div className="absolute inset-x-0 bottom-12" style={{ opacity: 1 - leave * 2.4 }}>
-        <div className="mx-auto grid max-w-[1320px] grid-cols-3 gap-10 px-12">
+      <div className="absolute inset-x-0 bottom-12 max-md:bottom-8" style={{ opacity: 1 - leave * 2.4 }}>
+        <div className="mx-auto grid max-w-[1320px] grid-cols-3 gap-10 px-12 max-md:grid-cols-1 max-md:gap-2.5 max-md:px-5">
           {BRANDS.map((brand, n) => (
-            <button key={brand.mark} onClick={() => jump(brand.id)} className="group animate-[rise_1.4s_cubic-bezier(.2,.7,.2,1)_both] border-l border-white/20 pl-5 text-left transition-colors hover:border-white/70" style={{ animationDelay: `${0.7 + n * 0.12}s` }}>
-              <div className="display text-[20px] tracking-[0.24em]">{brand.mark}</div>
-              <div className="mono mt-1.5 text-[11px] tracking-[0.18em] text-fg/45">{brand.role}</div>
-              <p className="mt-2.5 max-w-[320px] text-[13px] leading-relaxed text-fg/60 transition-colors group-hover:text-fg/90">{brand.about}</p>
+            <button key={brand.mark} onClick={() => jump(brand.id)} className="group animate-[rise_1.4s_cubic-bezier(.2,.7,.2,1)_both] border-l border-white/20 pl-5 text-left transition-colors hover:border-white/70 max-md:flex max-md:items-baseline max-md:gap-3 max-md:pl-3" style={{ animationDelay: `${0.7 + n * 0.12}s` }}>
+              <div className="display text-[20px] tracking-[0.24em] max-md:text-[14px]">{brand.mark}</div>
+              <div className="mono mt-1.5 text-[11px] tracking-[0.18em] text-fg/45 max-md:mt-0 max-md:text-[10.5px] max-md:tracking-[0.1em]">{brand.role}</div>
+              <p className="mt-2.5 max-w-[320px] text-[13px] leading-relaxed text-fg/60 transition-colors group-hover:text-fg/90 max-md:hidden">{brand.about}</p>
             </button>
           ))}
         </div>
@@ -67,38 +67,38 @@ export function Prologue() {
   }, []);
   return (
     <section id="dream" ref={section} className="relative h-[460vh] border-t border-line">
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-dvh overflow-hidden">
         <img src={asset("/media/bg-moon-rim.jpg")} alt="" className="absolute inset-x-0 bottom-0 w-full object-cover will-change-transform" style={{ transform: `translate3d(0, ${(1 - progress) * 18}%, 0) scale(${1.05 + progress * 0.1})` }} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black via-black/40 to-black/30" />
         <div ref={strip} className="relative flex h-full w-max items-center will-change-transform" style={{ transform: `translate3d(${-progress * travel}px, 0, 0)` }}>
-          <div className="w-[52vw] shrink-0 pr-[6vw] pl-[max(48px,calc((100vw-1320px)/2+48px))]">
+          <div className="w-[52vw] shrink-0 pr-[6vw] pl-[max(48px,calc((100vw-1320px)/2+48px))] max-md:w-[100vw] max-md:pr-8 max-md:pl-5">
             <Kicker>00 · The Dream</Kicker>
-            <h2 className="epic mt-7 text-[76px] leading-[1.12]">
+            <h2 className="epic mt-7 text-[76px] leading-[1.12] max-md:text-[40px]">
               永不停止的
               <br />
               <span className="hollow">深空之梦</span>
             </h2>
-            <p className="mt-10 max-w-[620px] text-[19px] leading-[2.1] tracking-[0.03em] text-fg/85">{PROLOGUE}</p>
+            <p className="mt-10 max-w-[620px] text-[19px] leading-[2.1] tracking-[0.03em] text-fg/85 max-md:mt-6 max-md:text-[14.5px] max-md:leading-[1.9]">{PROLOGUE}</p>
           </div>
 
           <div className="relative flex shrink-0">
-            <div className="absolute top-[134px] right-0 left-0 h-px bg-gradient-to-r from-white/10 via-white/50 to-accent/80" />
+            <div className="absolute top-[134px] right-0 left-0 h-px max-md:top-[88px] bg-gradient-to-r from-white/10 via-white/50 to-accent/80" />
             {MILESTONES.map((stone) => (
-              <article key={stone.year} className="relative w-[34vw] max-w-[520px] min-w-[400px] shrink-0 pr-16">
-                <div className={`num h-[118px] text-[104px] leading-none font-extralight ${stone.ours ? "hollow" : ""}`}>{stone.year}</div>
+              <article key={stone.year} className="relative w-[34vw] max-w-[520px] min-w-[400px] shrink-0 pr-16 max-md:w-[78vw] max-md:min-w-0 max-md:pr-8">
+                <div className={`num h-[118px] text-[104px] leading-none font-extralight max-md:h-[72px] max-md:text-[60px] ${stone.ours ? "hollow" : ""}`}>{stone.year}</div>
                 <div className={`relative mt-[11px] size-[11px] rounded-full ${stone.ours ? "bg-accent shadow-[0_0_20px_5px_rgb(143_191_172/0.5)]" : "bg-fg shadow-[0_0_14px_3px_rgb(255_255_255/0.35)]"}`} />
-                <figure className="mt-9 h-[180px] w-[260px] overflow-hidden border border-white/12 bg-black">
+                <figure className="mt-9 h-[180px] w-[260px] overflow-hidden max-md:mt-7 max-md:h-[150px] max-md:w-[220px] border border-white/12 bg-black">
                   <img src={asset(stone.image)} alt={stone.name} loading="lazy" className="size-full object-cover opacity-85 grayscale-[35%]" />
                 </figure>
-                <div className="mt-7 text-[19px] tracking-[0.06em]">{stone.name}</div>
+                <div className="mt-7 text-[19px] tracking-[0.06em] max-md:mt-5 max-md:text-[17px]">{stone.name}</div>
                 <p className="mt-3 max-w-[340px] text-[14px] leading-[1.9] text-fg/65">{stone.about}</p>
               </article>
             ))}
           </div>
 
-          <div className="w-[62vw] shrink-0 pr-[10vw] pl-[4vw]">
+          <div className="w-[62vw] shrink-0 pr-[10vw] pl-[4vw] max-md:w-[100vw] max-md:px-5">
             <div className="mono text-[11.5px] tracking-[0.3em] text-fg/50 uppercase">Our Vision · 终极愿景</div>
-            <p className="epic mt-8 text-[46px] leading-[1.5]">
+            <p className="epic mt-8 text-[46px] leading-[1.5] max-md:text-[24px] max-md:leading-[1.6]">
               成为人类探索深空的<span className="hollow">前哨站</span>，
               <br />
               建立能维修、能建造、能转运的太空门户。
@@ -106,7 +106,7 @@ export function Prologue() {
             <p className="sr-only">{VISION}</p>
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-10 mx-auto max-w-[1320px] px-12">
+        <div className="absolute inset-x-0 bottom-10 mx-auto max-w-[1320px] px-12 max-md:bottom-6 max-md:px-5">
           <div className="h-px bg-white/12">
             <div className="h-px bg-white/70" style={{ width: `${progress * 100}%` }} />
           </div>
