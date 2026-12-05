@@ -314,7 +314,7 @@ export const PANORAMA = {
   openingKicker: { zh: "Node · Asterdock Platform", en: "Node · Asterdock Platform" },
   opening: { zh: "蜂窝桁架的星坞平台，\n{一节一节向外生长}", en: "A honeycomb-truss dock,\n{growing out, beam by beam}" },
   scroll: { zh: "向下滚动，镜头将拉远", en: "Scroll down to pull the camera back" },
-  tour: { zh: "全屏巡览", en: "Full-screen tour" },
+  tour: { zh: "自动巡览", en: "Guided tour" },
   stop: { zh: "停止巡览", en: "Stop tour" },
   back: { zh: "← 回到全景", en: "← Back to panorama" },
   captions: {

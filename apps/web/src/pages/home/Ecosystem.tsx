@@ -499,7 +499,7 @@ class Fade {
  * 星坞生态全景。这一段钉在屏幕上：下滑时镜头从蜂窝桁架的星坞平台近景拉远，
  * 近地轨道的星座舰队、地球同步轨道的高价值单星、碎片与远方的月球轨道星坞依次出现，组成全景；
  * 全景成形后，点选右侧的一项服务，镜头飞到那条航迹上，再点一次回到全景。画面不接拖拽和滚轮。
- * 「全屏巡览」先进入全屏，再从平台近景开始把这一段完整走一遍：拉远成全景，依次聚焦每一项，再回到全景，用于演示与录屏；
+ * 「巡览」不进全屏，从平台近景开始把这一段完整走一遍：拉远成全景，依次聚焦每一项，再回到全景，用于演示与录屏；
  * 开场这一屏和全景成形后的列表下面各有一个入口。
  * 地址带 `?tour=ecosystem` 时进页面就开始（不进全屏）。巡览每一帧按当前的布局定位，中途切换全屏、改窗口大小都不走偏；
  * 在这一段里点按、滚动或按翻页键会中止巡览，点页头的全屏按钮不会。
@@ -1061,7 +1061,7 @@ function Panorama() {
                   <span className="inline-block h-6 w-px animate-pulse bg-fg/50" />
                   {copy.scroll}
                 </span>
-                <button data-tour onClick={() => tour(true)} className="pointer-events-auto flex items-center gap-2 border border-white/25 px-3 py-1.5 text-fg/70 transition-colors hover:border-white/60 hover:text-fg">
+                <button data-tour onClick={() => tour(false)} className="pointer-events-auto flex items-center gap-2 border border-white/25 px-3 py-1.5 text-fg/70 transition-colors hover:border-white/60 hover:text-fg">
                   <Play className="size-3" strokeWidth={1.6} />
                   {copy.tour}
                 </button>
@@ -1120,7 +1120,7 @@ function Panorama() {
             <button onClick={() => setPicked(null)} className={`mono text-[11px] tracking-[0.2em] whitespace-nowrap transition-opacity ${picked == null ? "pointer-events-none opacity-0" : "text-fg/60 opacity-100 hover:text-fg"}`}>
               {copy.back}
             </button>
-            <button data-tour onClick={() => (touring ? stopTour.current?.() : tour(true))} className="mono flex items-center gap-2 text-[11px] tracking-[0.2em] whitespace-nowrap text-fg/55 transition-colors hover:text-fg">
+            <button data-tour onClick={() => (touring ? stopTour.current?.() : tour(false))} className="mono flex items-center gap-2 text-[11px] tracking-[0.2em] whitespace-nowrap text-fg/55 transition-colors hover:text-fg">
               {touring ? <Pause className="size-3" strokeWidth={1.6} /> : <Play className="size-3" strokeWidth={1.6} />}
               {touring ? copy.stop : copy.tour}
             </button>

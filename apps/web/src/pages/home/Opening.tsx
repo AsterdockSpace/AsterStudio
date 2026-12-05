@@ -105,12 +105,12 @@ export function Prologue() {
       window.removeEventListener("resize", measure);
     };
   }, []);
-  // 页面照常滚过这一段，不停留：滚动时时间线只跟着左右微动一点（约一成半屏宽），其余由访客自己横向滑动
+  // 页面照常滚过这一段，不停留：滚动时时间线只跟着左右移动一屏高那么远，其余由访客自己横向滑动
   const nudged = useRef(0);
   useEffect(() => {
     const box = rail.current;
     if (!box) return;
-    const want = progress * Math.min(travel, window.innerWidth * 0.14);
+    const want = progress * Math.min(travel, window.innerHeight);
     box.scrollLeft += want - nudged.current;
     nudged.current = want;
   }, [progress, travel]);
