@@ -118,6 +118,8 @@ const PLACES: [where: THREE.Vector3, from: number, to: number][] = [
 ];
 /** 下滑进度到这里时全景成形，可以点选聚焦。 */
 const FORMED = 0.58;
+/** 下滑进度到这里时全景与列表都已完整展开；此后进度不再回退 */
+const SETTLED = 0.64;
 /** 自动巡览的节拍，毫秒：开场停留、拉远、全景成形后停一下、每一项停留、最后回到全景停留 */
 const TOUR = { hold: 2400, pull: 4200, dwell: 5200, finale: 3400, sweep: 850, close: 3200 };
 /** 巡览的一幕：开场的平台近景、聚焦某一项服务（编号）、最后的全景 */
@@ -813,6 +815,7 @@ export function Ecosystem() {
       if (lift) node.style.transform = `translate3d(0, ${lift}px, 0)`;
     };
     let wasFormed = false;
+    let settled = false;
     let last = performance.now();
     const started = last;
     let frame = 0;
@@ -824,7 +827,10 @@ export function Ecosystem() {
       last = now;
       const time = (now - started) / 1000;
       const rect = box.getBoundingClientRect();
-      const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+      const scrolled = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+      // 全景完整展开之后就留在那里：再往回滚也不退回开场的近景（巡览自己控制进度，不受此限）
+      if (scrolled >= SETTLED) settled = true;
+      const progress = settled && acting.current == null ? Math.max(scrolled, SETTLED) : scrolled;
       const picked = chosen.current;
       if (progress > FORMED !== wasFormed) {
         wasFormed = progress > FORMED;

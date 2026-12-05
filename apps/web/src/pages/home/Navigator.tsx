@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 /**
  * 钉住的长段落里额外的停靠点（占可滚动长度的比例）：序章横向展开的首、中、尾，生态全景的开场与成形。
  */
-const STOPS: Record<string, number[]> = { dream: [0, 0.5, 1], ecosystem: [0, 0.62] };
+const STOPS: Record<string, number[]> = { dream: [0], ecosystem: [0, 0.62] };
 
 /** 用缓动把滚动容器滚到某处；新的一次会打断上一次。不给时长就按距离定。 */
 export function glide(scroller: HTMLElement, to: number, previous: { id: number }, length?: number) {

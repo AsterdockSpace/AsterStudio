@@ -1,7 +1,8 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 import { BRANDS, HERO, MILESTONES, PROLOGUE } from "@/lib/company";
-import { useCopy } from "@/lib/i18n";
+import { useCopy, type Text } from "@/lib/i18n";
 import { usePin } from "@/ui/motion";
 import { Sky } from "@/ui/Sky";
 import { Kicker, Rich } from "./kit";
@@ -56,13 +57,23 @@ export function Hero() {
  * 序章：七十年的出发。这一段钉在屏幕上，往下滚时内容横向移过——从导语，经过几个年份，到我们的愿景。
  * 背景是月面的地平线，随进度缓缓上升。
  */
+/** 时间线横向滑动的提示与两个箭头的读屏名称 */
+const RAIL: Text<{ label: string; back: string; forward: string }> = {
+  zh: { label: "左右滑动", back: "往前", forward: "往后" },
+  en: { label: "Swipe sideways", back: "Earlier", forward: "Later" },
+};
+
 export function Prologue() {
   const section = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const progress = usePin(section);
   const prologue = useCopy(PROLOGUE);
   const milestones = useCopy(MILESTONES);
+  const hint = useCopy(RAIL);
+  const rail = useRef<HTMLDivElement>(null);
   const [travel, setTravel] = useState(0);
+  // 横向走到了哪里（0 到 1），底部的进度线照它画
+  const [along, setAlong] = useState(0);
   useEffect(() => {
     const measure = () => setTravel(Math.max(0, (strip.current?.scrollWidth ?? 0) - window.innerWidth));
     measure();
@@ -74,12 +85,37 @@ export function Prologue() {
       window.removeEventListener("resize", measure);
     };
   }, []);
+  // 往下滚只把时间线带出一小段（约三成屏宽），提示后面还有；其余的由访客自己横向滑动，页面不在这里久留
+  const nudged = useRef(0);
+  useEffect(() => {
+    const box = rail.current;
+    if (!box) return;
+    const want = progress * Math.min(travel, window.innerWidth * 0.3);
+    box.scrollLeft += want - nudged.current;
+    nudged.current = want;
+  }, [progress, travel]);
+  const step = (direction: 1 | -1) => rail.current?.scrollBy({ left: direction * window.innerWidth * 0.7, behavior: "smooth" });
+  // 鼠标按住拖动（触屏与触控板本来就能横向滑）
+  const drag = useRef<{ x: number; left: number } | null>(null);
   return (
-    <section id="dream" ref={section} className="relative h-[460vh] border-t border-line">
+    <section id="dream" ref={section} className="relative h-[180vh] border-t border-line">
       <div className="sticky top-0 h-dvh overflow-hidden">
         <img src={asset("/media/bg-moon-rim.jpg")} alt="" className="absolute inset-x-0 bottom-0 w-full object-cover will-change-transform" style={{ transform: `translate3d(0, ${(1 - progress) * 18}%, 0) scale(${1.05 + progress * 0.1})` }} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black via-black/40 to-black/30" />
-        <div ref={strip} className="relative flex h-full w-max items-center will-change-transform" style={{ transform: `translate3d(${-progress * travel}px, 0, 0)` }}>
+        <div
+          ref={rail}
+          className="absolute inset-0 cursor-grab overflow-x-auto overflow-y-hidden [scrollbar-width:none] active:cursor-grabbing"
+          onScroll={(event) => setAlong(travel ? Math.min(1, event.currentTarget.scrollLeft / travel) : 0)}
+          onPointerDown={(event) => {
+            if (event.pointerType === "mouse") drag.current = { x: event.clientX, left: event.currentTarget.scrollLeft };
+          }}
+          onPointerMove={(event) => {
+            if (drag.current) event.currentTarget.scrollLeft = drag.current.left - (event.clientX - drag.current.x);
+          }}
+          onPointerUp={() => (drag.current = null)}
+          onPointerLeave={() => (drag.current = null)}
+        >
+        <div ref={strip} className="relative flex h-full w-max items-center select-none">
           <div className="w-[52vw] shrink-0 pr-[6vw] pl-[max(48px,calc((100vw-1320px)/2+48px))] max-md:w-[100vw] max-md:pr-8 max-md:pl-5">
             <Kicker>{prologue.kicker}</Kicker>
             <h2 className="epic mt-7 text-[76px] leading-[1.12] max-md:text-[40px] en:text-[52px] en:max-md:text-[30px]">
@@ -111,12 +147,22 @@ export function Prologue() {
             <p className="sr-only">{prologue.visionSpoken}</p>
           </div>
         </div>
+        </div>
         <div className="absolute inset-x-0 bottom-10 mx-auto max-w-[1320px] px-12 max-md:bottom-6 max-md:px-5">
           <div className="h-px bg-white/12">
-            <div className="h-px bg-white/70" style={{ width: `${progress * 100}%` }} />
+            <div className="h-px bg-white/70" style={{ width: `${along * 100}%` }} />
           </div>
-          <div className="mono mt-3 flex justify-between text-[11px] tracking-[0.2em] text-fg/40">
+          <div className="mono mt-3 flex items-center justify-between text-[11px] tracking-[0.2em] text-fg/40">
             <span>1957</span>
+            <span className="flex items-center gap-3">
+              <button onClick={() => step(-1)} aria-label={hint.back} disabled={along < 0.01} className="grid size-7 place-items-center border border-white/20 text-fg/70 transition-colors hover:border-white/60 hover:text-fg disabled:opacity-30">
+                <ChevronLeft className="size-3.5" strokeWidth={1.4} />
+              </button>
+              <span className="tracking-[0.16em] text-fg/55 max-md:tracking-[0.06em]">{hint.label}</span>
+              <button onClick={() => step(1)} aria-label={hint.forward} disabled={along > 0.99} className="grid size-7 place-items-center border border-white/20 text-fg/70 transition-colors hover:border-white/60 hover:text-fg disabled:opacity-30">
+                <ChevronRight className="size-3.5" strokeWidth={1.4} />
+              </button>
+            </span>
             <span>2035+</span>
           </div>
         </div>
