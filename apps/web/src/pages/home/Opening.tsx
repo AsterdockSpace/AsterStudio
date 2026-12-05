@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
-import { BRANDS, MILESTONES, PROLOGUE, SUBTITLE, TITLE, VISION } from "@/lib/company";
+import { BRANDS, HERO, MILESTONES, PROLOGUE } from "@/lib/company";
+import { useCopy } from "@/lib/i18n";
 import { usePin } from "@/ui/motion";
 import { Sky } from "@/ui/Sky";
-import { Kicker } from "./kit";
+import { Kicker, Rich } from "./kit";
 
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -13,6 +14,8 @@ const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behav
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const leave = usePin(section, true);
+  const hero = useCopy(HERO);
+  const brands = useCopy(BRANDS);
   return (
     <section id="top" ref={section} className="relative h-dvh min-h-[720px] overflow-hidden">
       <div className="absolute inset-0 will-change-transform" style={{ transform: `scale(${1 + leave * 0.28})` }}>
@@ -21,21 +24,25 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/20 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black via-black/70 to-transparent" />
       <div className="relative mx-auto flex h-full max-w-[1320px] flex-col justify-center px-12 max-md:px-5 max-md:pb-28 will-change-transform" style={{ transform: `translate3d(0, ${-leave * 22}vh, 0)`, opacity: 1 - leave * 1.6 }}>
-        <Kicker className="animate-[rise_1.4s_cubic-bezier(.2,.7,.2,1)_both]">星坞空间 · Asterdock Space</Kicker>
-        <h1 className="epic mt-8 text-[96px] leading-[1.06] tracking-[0.01em] max-md:mt-6 max-md:text-[42px] max-md:leading-[1.14]">
-          <span className="block animate-[rise_1.4s_.15s_cubic-bezier(.2,.7,.2,1)_both]">{TITLE[0]}</span>
+        <Kicker className="animate-[rise_1.4s_cubic-bezier(.2,.7,.2,1)_both]">
+          <span>
+            <Rich text={hero.kicker} />
+          </span>
+        </Kicker>
+        <h1 className="epic mt-8 text-[96px] leading-[1.06] tracking-[0.01em] max-md:mt-6 max-md:text-[42px] max-md:leading-[1.14] en:text-[76px] en:max-md:text-[34px]">
+          <span className="block animate-[rise_1.4s_.15s_cubic-bezier(.2,.7,.2,1)_both]">{hero.title[0]}</span>{" "}
           <span className="block animate-[rise_1.4s_.3s_cubic-bezier(.2,.7,.2,1)_both]">
-            <span className="shine">{TITLE[1]}</span>
+            <span className="shine">{hero.title[1]}</span>
           </span>
         </h1>
-        <p className="mt-10 max-w-[600px] animate-[rise_1.4s_.45s_cubic-bezier(.2,.7,.2,1)_both] text-[18px] leading-[1.9] tracking-[0.04em] text-fg/85 max-md:mt-6 max-md:text-[14.5px] max-md:leading-[1.8]">{SUBTITLE}</p>
+        <p className="mt-10 max-w-[600px] animate-[rise_1.4s_.45s_cubic-bezier(.2,.7,.2,1)_both] text-[18px] leading-[1.9] tracking-[0.04em] text-fg/85 max-md:mt-6 max-md:text-[14.5px] max-md:leading-[1.8]">{hero.subtitle}</p>
       </div>
       <div className="absolute inset-x-0 bottom-12 max-md:bottom-8" style={{ opacity: 1 - leave * 2.4 }}>
         <div className="mx-auto grid max-w-[1320px] grid-cols-3 gap-10 px-12 max-md:grid-cols-1 max-md:gap-2.5 max-md:px-5">
-          {BRANDS.map((brand, n) => (
+          {brands.map((brand, n) => (
             <button key={brand.mark} onClick={() => jump(brand.id)} className="group animate-[rise_1.4s_cubic-bezier(.2,.7,.2,1)_both] border-l border-white/20 pl-5 text-left transition-colors hover:border-white/70 max-md:flex max-md:items-baseline max-md:gap-3 max-md:pl-3" style={{ animationDelay: `${0.7 + n * 0.12}s` }}>
               <div className="display text-[20px] tracking-[0.24em] max-md:text-[14px]">{brand.mark}</div>
-              <div className="mono mt-1.5 text-[11px] tracking-[0.18em] text-fg/45 max-md:mt-0 max-md:text-[10.5px] max-md:tracking-[0.1em]">{brand.role}</div>
+              <div className="mono mt-1.5 text-[11px] tracking-[0.18em] text-fg/45 max-md:mt-0 max-md:text-[10.5px] max-md:tracking-[0.1em] en:max-md:tracking-[0.04em]">{brand.role}</div>
               <p className="mt-2.5 max-w-[320px] text-[13px] leading-relaxed text-fg/60 transition-colors group-hover:text-fg/90 max-md:hidden">{brand.about}</p>
             </button>
           ))}
@@ -53,6 +60,8 @@ export function Prologue() {
   const section = useRef<HTMLElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const progress = usePin(section);
+  const prologue = useCopy(PROLOGUE);
+  const milestones = useCopy(MILESTONES);
   const [travel, setTravel] = useState(0);
   useEffect(() => {
     const measure = () => setTravel(Math.max(0, (strip.current?.scrollWidth ?? 0) - window.innerWidth));
@@ -72,18 +81,16 @@ export function Prologue() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black via-black/40 to-black/30" />
         <div ref={strip} className="relative flex h-full w-max items-center will-change-transform" style={{ transform: `translate3d(${-progress * travel}px, 0, 0)` }}>
           <div className="w-[52vw] shrink-0 pr-[6vw] pl-[max(48px,calc((100vw-1320px)/2+48px))] max-md:w-[100vw] max-md:pr-8 max-md:pl-5">
-            <Kicker>00 · The Dream</Kicker>
-            <h2 className="epic mt-7 text-[76px] leading-[1.12] max-md:text-[40px]">
-              永不停止的
-              <br />
-              <span className="hollow">深空之梦</span>
+            <Kicker>{prologue.kicker}</Kicker>
+            <h2 className="epic mt-7 text-[76px] leading-[1.12] max-md:text-[40px] en:text-[52px] en:max-md:text-[30px]">
+              <Rich text={prologue.title} />
             </h2>
-            <p className="mt-10 max-w-[620px] text-[19px] leading-[2.1] tracking-[0.03em] text-fg/85 max-md:mt-6 max-md:text-[14.5px] max-md:leading-[1.9]">{PROLOGUE}</p>
+            <p className="mt-10 max-w-[620px] text-[19px] leading-[2.1] tracking-[0.03em] text-fg/85 max-md:mt-6 max-md:text-[14.5px] max-md:leading-[1.9]">{prologue.body}</p>
           </div>
 
           <div className="relative flex shrink-0">
             <div className="absolute top-[134px] right-0 left-0 h-px max-md:top-[88px] bg-gradient-to-r from-white/10 via-white/50 to-accent/80" />
-            {MILESTONES.map((stone) => (
+            {milestones.map((stone) => (
               <article key={stone.year} className="relative w-[34vw] max-w-[520px] min-w-[400px] shrink-0 pr-16 max-md:w-[78vw] max-md:min-w-0 max-md:pr-8">
                 <div className={`num h-[118px] text-[104px] leading-none font-extralight max-md:h-[72px] max-md:text-[60px] ${stone.ours ? "hollow" : ""}`}>{stone.year}</div>
                 <div className={`relative mt-[11px] size-[11px] rounded-full ${stone.ours ? "bg-accent shadow-[0_0_20px_5px_rgb(143_191_172/0.5)]" : "bg-fg shadow-[0_0_14px_3px_rgb(255_255_255/0.35)]"}`} />
@@ -97,13 +104,11 @@ export function Prologue() {
           </div>
 
           <div className="w-[62vw] shrink-0 pr-[10vw] pl-[4vw] max-md:w-[100vw] max-md:px-5">
-            <div className="mono text-[11.5px] tracking-[0.3em] text-fg/50 uppercase">Our Vision · 终极愿景</div>
-            <p className="epic mt-8 text-[46px] leading-[1.5] max-md:text-[24px] max-md:leading-[1.6]">
-              成为人类探索深空的<span className="hollow">前哨站</span>，
-              <br />
-              建立能维修、能建造、能转运的太空门户。
+            <div className="mono text-[11.5px] tracking-[0.3em] text-fg/50 uppercase">{prologue.visionKicker}</div>
+            <p className="epic mt-8 text-[46px] leading-[1.5] max-md:text-[24px] max-md:leading-[1.6] en:text-[36px] en:leading-[1.6] en:max-md:text-[24px]">
+              <Rich text={prologue.vision} />
             </p>
-            <p className="sr-only">{VISION}</p>
+            <p className="sr-only">{prologue.visionSpoken}</p>
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-10 mx-auto max-w-[1320px] px-12 max-md:bottom-6 max-md:px-5">

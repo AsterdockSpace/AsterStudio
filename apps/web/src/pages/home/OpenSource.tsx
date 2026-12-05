@@ -2,9 +2,14 @@ import { ArrowUpRight, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { asset } from "@/lib/asset";
-import { MANIFESTO, PLEDGES, PROJECTS, type Project, type Shot } from "@/lib/opensource";
+import { useCopy, type Localized } from "@/lib/i18n";
+import { MANIFESTO, OPEN, PLEDGES, PROJECTS, type Project as Data, type Shot as ShotData } from "@/lib/opensource";
 import { Parallax, Reveal } from "@/ui/motion";
-import { Kicker } from "./kit";
+import { Kicker, Rich } from "./kit";
+
+type Project = Localized<Data>;
+type Shot = Localized<ShotData>;
+type Copy = Localized<typeof OPEN>;
 
 /**
  * ASTERDOCK SPACE 开源计划：为什么开源、三条做法，然后是 AsterStudio 与 AsterLab 两个项目——
@@ -12,6 +17,10 @@ import { Kicker } from "./kit";
  */
 export function OpenSource() {
   const [open, setOpen] = useState<Shot | null>(null);
+  const copy = useCopy(OPEN);
+  const manifesto = useCopy(MANIFESTO);
+  const pledges = useCopy(PLEDGES);
+  const projects = useCopy(PROJECTS);
   return (
     <section id="opensource" className="relative overflow-hidden">
       <div className="absolute inset-x-0 top-0 h-[980px]">
@@ -21,15 +30,13 @@ export function OpenSource() {
       <div className="relative mx-auto max-w-[1320px] px-12 pt-40 pb-36 max-md:px-5 max-md:pt-24 max-md:pb-24">
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-20 max-md:grid-cols-1 max-md:gap-8">
           <Reveal>
-            <Kicker>Open Source · Asterdock Space 开源计划</Kicker>
-            <h2 className="epic mt-7 text-[64px] leading-[1.16] max-md:text-[32px] max-md:leading-[1.25]">
-              黑暗森林里，
-              <br />
-              <span className="hollow">我们先点亮一盏灯</span>
+            <Kicker>{copy.kicker}</Kicker>
+            <h2 className="epic mt-7 text-[64px] leading-[1.16] max-md:text-[32px] max-md:leading-[1.25] en:text-[52px] en:max-md:text-[30px]">
+              <Rich text={copy.title} />
             </h2>
           </Reveal>
           <div className="space-y-6 self-end text-[16.5px] leading-[2.05] text-fg/75 max-md:space-y-5 max-md:text-[14.5px] max-md:leading-[1.9]">
-            {MANIFESTO.map((line, n) => (
+            {manifesto.map((line, n) => (
               <Reveal key={line} delay={150 + n * 140}>
                 <p className={n === 1 ? "border-l border-white/60 pl-5 text-fg" : ""}>{line}</p>
               </Reveal>
@@ -38,7 +45,7 @@ export function OpenSource() {
         </div>
 
         <div className="mt-24 grid grid-cols-3 gap-10 max-md:mt-14 max-md:grid-cols-1 max-md:gap-8">
-          {PLEDGES.map((pledge, n) => (
+          {pledges.map((pledge, n) => (
             <Reveal key={pledge.name} delay={n * 120} className="border-t border-white/25 pt-6">
               <div className="mono text-[12px] text-fg/35">0{n + 1}</div>
               <div className="mt-3 text-[21px] tracking-[0.06em] max-md:text-[18px]">{pledge.name}</div>
@@ -47,21 +54,21 @@ export function OpenSource() {
           ))}
         </div>
 
-        {PROJECTS.map((project) => (
-          <Repo key={project.mark} project={project} onOpen={setOpen} />
+        {projects.map((project) => (
+          <Repo key={project.mark} project={project} copy={copy} onOpen={setOpen} />
         ))}
 
         <Reveal className="mt-20">
-          <p className="mono text-[11px] leading-[1.9] tracking-[0.12em] text-fg/35">界面截图取自内部版本（AsterStudio 内部名 AsterWorm Studio，AsterLab 内部名 WormLab）；全部数据来自仿真。</p>
+          <p className="mono text-[11px] leading-[1.9] tracking-[0.12em] text-fg/35">{copy.footnote}</p>
         </Reveal>
       </div>
-      {open && <Lightbox shot={open} onClose={() => setOpen(null)} />}
+      {open && <Lightbox shot={open} close={copy.close} onClose={() => setOpen(null)} />}
     </section>
   );
 }
 
 /** 一个项目：名称、定位与开放状态，仓库入口，能力清单，下面是界面截图。 */
-function Repo({ project, onOpen }: { project: Project; onOpen: (shot: Shot) => void }) {
+function Repo({ project, copy, onOpen }: { project: Project; copy: Copy; onOpen: (shot: Shot) => void }) {
   return (
     <div data-stop className="mt-32 scroll-mt-24 max-md:mt-20">
       <Reveal className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-end gap-20 border-b border-white/15 pb-10 max-md:grid-cols-1 max-md:gap-7 max-md:pb-8">
@@ -81,7 +88,7 @@ function Repo({ project, onOpen }: { project: Project; onOpen: (shot: Shot) => v
               <ArrowUpRight className="size-4" strokeWidth={1.4} />
             </a>
           ) : (
-            <div className="mono mt-7 inline-flex h-12 items-center border border-white/15 px-6 text-[13px] tracking-[0.1em] text-fg/45">仓库筹备中 · 即将开放</div>
+            <div className="mono mt-7 inline-flex h-12 items-center border border-white/15 px-6 text-[13px] tracking-[0.1em] text-fg/45">{copy.pending}</div>
           )}
         </div>
       </Reveal>
@@ -97,9 +104,9 @@ function Repo({ project, onOpen }: { project: Project; onOpen: (shot: Shot) => v
         {project.shots.map((shot, n) => (
           <Reveal key={shot.image} delay={(n % 3) * 110}>
             <figure>
-              <button onClick={() => onOpen(shot)} aria-label={`放大：${shot.name}`} className="group relative block w-full overflow-hidden border border-white/12 transition-colors hover:border-white/45">
+              <button onClick={() => onOpen(shot)} aria-label={copy.enlarge(shot.name)} className="group relative block w-full overflow-hidden border border-white/12 transition-colors hover:border-white/45">
                 <img src={asset(shot.image)} alt={`${project.mark} · ${shot.name}`} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top opacity-90 transition-all duration-[1200ms] ease-out group-hover:scale-[1.03] group-hover:opacity-100" />
-                <span className="mono absolute top-3 right-3 border border-white/25 bg-black/70 px-2 py-0.5 text-[10px] tracking-[0.14em] text-fg/65">即将开放</span>
+                <span className="mono absolute top-3 right-3 border border-white/25 bg-black/70 px-2 py-0.5 text-[10px] tracking-[0.14em] text-fg/65">{copy.soon}</span>
               </button>
               <figcaption className="mt-4">
                 <div className="flex items-baseline gap-3">
@@ -117,7 +124,7 @@ function Repo({ project, onOpen }: { project: Project; onOpen: (shot: Shot) => v
 }
 
 /** 放大看一张截图：点任意处或按 Esc 关闭。 */
-function Lightbox({ shot, onClose }: { shot: Shot; onClose: () => void }) {
+function Lightbox({ shot, close, onClose }: { shot: Shot; close: string; onClose: () => void }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -130,7 +137,7 @@ function Lightbox({ shot, onClose }: { shot: Shot; onClose: () => void }) {
         <span className="text-[16px] tracking-[0.05em]">{shot.name}</span>
         <span className="text-[13px] text-fg/55">{shot.about}</span>
       </div>
-      <button aria-label="关闭" className="absolute top-6 right-7 grid size-9 place-items-center border border-white/25 text-fg/70 transition-colors hover:text-fg">
+      <button aria-label={close} className="absolute top-6 right-7 grid size-9 place-items-center border border-white/25 text-fg/70 transition-colors hover:text-fg">
         <X className="size-4" strokeWidth={1.4} />
       </button>
     </div>,

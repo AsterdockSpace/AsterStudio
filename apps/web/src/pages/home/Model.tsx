@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { asset } from "@/lib/asset";
-import { BENCH, fullName, MODELS, RUNS, TOTALS, type ModelCode, type Run } from "@/lib/benchmark";
+import { BENCH, FULL_NAME, MODELS, RUNS, TOTALS, type ModelCode, type Run } from "@/lib/benchmark";
+import { REPORT } from "@/lib/company";
+import { useCopy, type Localized } from "@/lib/i18n";
 import { LAYERS } from "@/lib/layers";
 import { Parallax, Reveal } from "@/ui/motion";
+import { Rich } from "./kit";
 
 /**
  * 深色底上的印刷版式：点阵底板、发丝线框、无衬线图题配等宽副题、
@@ -28,24 +31,27 @@ const LOOK: Record<ModelCode, { fill: string; stroke: string; dash?: string; str
   pro3b: { fill: "transparent", stroke: BODY, dash: "3 2" },
 };
 
-/** 版本阶梯（建议节奏）；月份自 2026 年 11 月起算。 */
+/** 版本阶梯（建议节奏）；月份自 2026 年 11 月起算。英文的出口条件写得短，相邻两级的字不叠在一起；最右一级的字可以伸进图框的留白。 */
 const LADDER = [
-  { version: "0.0.3", gate: "流程跑通", month: 0, done: true },
-  { version: "0.1", gate: "评测可信", month: 1 },
-  { version: "0.2", gate: "胜过规划器", month: 3 },
-  { version: "0.3", gate: "跨尺寸与重力", month: 5 },
-  { version: "0.5", gate: "多技能", month: 9 },
-  { version: "0.8", gate: "真机影子", month: 11, pending: true },
-  { version: "1.0", gate: "真机闭环", month: 13, pending: true },
+  { version: "0.0.3", gate: { zh: "流程跑通", en: "Pipeline runs" }, month: 0, done: true },
+  { version: "0.1", gate: { zh: "评测可信", en: "Trusted eval" }, month: 1 },
+  { version: "0.2", gate: { zh: "胜过规划器", en: "Beats planner" }, month: 3 },
+  { version: "0.3", gate: { zh: "跨尺寸与重力", en: "Sizes & gravity" }, month: 5 },
+  { version: "0.5", gate: { zh: "多技能", en: "Multi-skill" }, month: 9 },
+  { version: "0.8", gate: { zh: "真机影子", en: "Robot shadow mode" }, month: 11, pending: true },
+  { version: "1.0", gate: { zh: "真机闭环", en: "Robot closed loop" }, month: 13, pending: true },
 ];
 
 /** 训练台上与这一节相关的四页（界面截图，取自内部版本） */
 const WORKBENCH = [
-  ["/shots/studio-training.jpg", "训练监控"],
-  ["/shots/studio-evaluation.jpg", "逐种子闭环评测"],
-  ["/shots/studio-failure-pool.jpg", "难点与失败池"],
-  ["/shots/studio-mining.jpg", "错题回流"],
+  ["/shots/studio-training.jpg", { zh: "训练监控", en: "Training monitor" }],
+  ["/shots/studio-evaluation.jpg", { zh: "逐种子闭环评测", en: "Per-seed closed-loop evaluation" }],
+  ["/shots/studio-failure-pool.jpg", { zh: "难点与失败池", en: "Hard cases and failure pool" }],
+  ["/shots/studio-mining.jpg", { zh: "错题回流", en: "Failure mining" }],
 ] as const;
+
+type Report = Localized<typeof REPORT>;
+type Models = Localized<typeof MODELS>;
 
 const int = (value: number) => Math.round(value).toLocaleString("en-US");
 
@@ -54,6 +60,12 @@ const int = (value: number) => Math.round(value).toLocaleString("en-US");
  * 数字是一份固化的评测快照（lib/benchmark.ts），模型的名字旁边都带着它的基模。
  */
 export function Model() {
+  const r = useCopy(REPORT);
+  const models = useCopy(MODELS);
+  const full = useCopy(FULL_NAME);
+  const workbench = useCopy(WORKBENCH);
+  const layers = useCopy(LAYERS);
+  const fullName = (code: ModelCode) => full(models[code], code === "planner");
   const learned = RUNS.filter((run) => run.model !== "planner");
   const lead = [...learned].sort((a, b) => b.overall.rate - a.overall.rate)[0]!;
   const sharpest = [...learned].sort((a, b) => a.positionErrorMm - b.positionErrorMm)[0]!;
@@ -69,12 +81,12 @@ export function Model() {
       <div className="relative mx-auto max-w-[1120px] px-12 pt-40 pb-36 max-md:px-5 max-md:pt-28 max-md:pb-24">
         {/* 报告式的题头：标题、副题与点线目录 */}
         <Reveal className="text-center">
-          <div className="mono text-[11.5px] tracking-[0.28em] text-fg/60 uppercase max-md:text-[10px] max-md:tracking-[0.14em]">AsterWorm · Milestone 0.0.3 · 太空物理 AI</div>
-          <h2 className="epic mx-auto mt-8 max-w-[880px] text-[56px] leading-[1.2] max-md:mt-6 max-md:text-[30px] max-md:leading-[1.3]">在群星与舱壁之间行走的物理智能</h2>
-          <p className="mx-auto mt-6 max-w-[680px] text-[16px] leading-[1.8] text-fg/65 max-md:text-[14.5px]">七自由度尺蠖机器人的多模态接触模型系列。米级转移交给几何，最后 120 毫米交给视觉、深度与力觉——两者受同一层安全包络约束。</p>
+          <div className="mono text-[11.5px] tracking-[0.28em] text-fg/60 uppercase max-md:text-[10px] max-md:tracking-[0.14em]">{r.kicker}</div>
+          <h2 className="epic mx-auto mt-8 max-w-[880px] text-[56px] leading-[1.2] max-md:mt-6 max-md:text-[30px] max-md:leading-[1.3]">{r.title}</h2>
+          <p className="mx-auto mt-6 max-w-[680px] text-[16px] leading-[1.8] text-fg/65 max-md:text-[14.5px]">{r.lead}</p>
         </Reveal>
         <Reveal delay={150} className="mx-auto mt-16 max-w-[520px] max-md:mt-10">
-          {["轨道之上的无根之境", "分层物理智能", "无辅助闭环评测", "通往 1.0"].map((name, n) => (
+          {r.contents.map((name, n) => (
             <div key={name} className="flex items-baseline gap-3 py-1.5">
               <span className="mono text-[12px] text-fg/45">[{n + 1}]</span>
               <span className="flex-1 border-b border-dotted border-white/20" />
@@ -87,10 +99,10 @@ export function Model() {
         <Reveal className="mt-20 grid grid-cols-4 border-y max-md:mt-12 max-md:grid-cols-2" style={{ borderColor: RULE }}>
           {(
             [
-              [(lead.overall.rate * 100).toFixed(1), "%", "闭环成功率", `${fullName(lead.model)} · ${int(lead.attempts)} 局`],
-              [sharpest.positionErrorMm.toFixed(2), "mm", "锁紧位置误差", `${fullName(sharpest.model)} · 成功各局平均`],
-              [String(Math.round(quickest.latencyMs!)), "ms", "单次推理", `${fullName(quickest.model)} · RTX 4090 实测`],
-              [int(TOTALS.attempts), "局", "累计闭环评测", `${TOTALS.formal} 次正式评测 · 关闭对接辅助`],
+              [(lead.overall.rate * 100).toFixed(1), "%", r.stats.rate, `${fullName(lead.model)} · ${int(lead.attempts)} ${r.stats.trials}`],
+              [sharpest.positionErrorMm.toFixed(2), "mm", r.stats.error, `${fullName(sharpest.model)} · ${r.stats.averaged}`],
+              [String(Math.round(quickest.latencyMs!)), "ms", r.stats.latency, `${fullName(quickest.model)} · ${r.stats.measured}`],
+              [int(TOTALS.attempts), r.stats.trials, r.stats.total, r.stats.formal(TOTALS.formal)],
             ] as const
           ).map(([value, unit, label, note], n) => (
             <div key={label} className={`px-6 py-8 max-md:px-4 max-md:py-6 ${n ? "border-l" : ""} ${n === 2 ? "max-md:border-l-0" : ""} ${n >= 2 ? "max-md:border-t" : ""}`} style={{ borderColor: HAIR }}>
@@ -104,14 +116,10 @@ export function Model() {
           ))}
         </Reveal>
 
-        <Chapter no="01" title="轨道之上的无根之境">
-          <P>地面工业机械臂的一切控制假设，都建立在混凝土地基无穷大的转动惯量之上。进入轨道，这个前提就不复存在。</P>
+        <Chapter no="01" title={r.rootless.title}>
+          <P>{r.rootless.body}</P>
           <div className="mt-10 grid grid-cols-3 gap-4 max-md:mt-8 max-md:grid-cols-1">
-            {[
-              ["微重力下的动量与反力", "一端锁在自由漂浮的航天器上，机械臂的每一次加速都会把反作用力矩注入星体；末端与导向锥的一次硬碰撞，就可能扰动姿态，激起太阳翼的低频振动。"],
-              ["晨昏线上的极端光比", "航天器每九十分钟经历一次昼夜。直射光在隔热组件与对接环上激起强烈眩光，背光一侧几乎全黑，单一视觉线索随时会丢失目标。"],
-              ["热交变与结构漂移", "从 −55 ℃ 到 +160 ℃，舱壁热胀冷缩，关节阻尼随润滑脂黏度漂移。面对只有约 2 毫米径向裕度的锁紧接口，名义模型上的开环轨迹难以单独应对。"],
-            ].map(([title, text], n) => (
+            {r.rootless.constraints.map(({ title, text }, n) => (
               <Reveal key={title} delay={n * 120} className="border p-6" style={{ borderColor: RULE, background: PLATE }}>
                 <div className="mono text-[10.5px] tracking-[0.22em] text-fg/45">CONSTRAINT 0{n + 1}</div>
                 <div className="mt-3 text-[18px] tracking-[0.04em]">{title}</div>
@@ -120,17 +128,17 @@ export function Model() {
             ))}
           </div>
           <P className="mt-10">
-            所以我们把这件事拆开：<b className="font-medium text-fg">米级的大跨度转移交给确定性的几何规划，最后 120 毫米的接触对准交给融合视觉、深度与力觉的策略</b>，两者都受同一层安全包络约束。
+            <Rich text={r.rootless.split} />
           </P>
         </Chapter>
 
-        <Chapter no="02" title="分层物理智能：几何与策略的共生">
-          <P>试图用一张端到端网络接管从米级摆动到毫牛米级锁紧的全过程，既浪费样本，也给不出防碰撞的保证。AsterWorm 把控制分成六层，每一层守住一件事。</P>
-          <Figure no="图 1" caption="六层控制栈与末端 120 mm 捕获漏斗。策略运行于独立进程，其动作经单一客户端逐帧转为控制意图提交安全壳——神经网络没有绕过 L1 的通道。">
-            <FigTitle title="六层控制栈（L5–L0）与 120 mm 视觉—力觉捕获漏斗" sub="CLASSICAL GEOMETRY (> 120 mm) · EMBODIED AI FUNNEL (≤ 120 mm, 10 Hz) · DETERMINISTIC L1 SAFETY ENVELOPE" />
+        <Chapter no="02" title={r.layered.title}>
+          <P>{r.layered.body}</P>
+          <Figure no={r.figure(1)} caption={r.layered.caption}>
+            <FigTitle title={r.layered.figTitle} sub="CLASSICAL GEOMETRY (> 120 mm) · EMBODIED AI FUNNEL (≤ 120 mm, 10 Hz) · DETERMINISTIC L1 SAFETY ENVELOPE" />
             <div className="mt-5 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-4 max-md:grid-cols-1">
               <div className="space-y-2">
-                {LAYERS.map((layer) => {
+                {layers.map((layer) => {
                   const policy = layer.id === "L2";
                   const shell = layer.id === "L1";
                   return (
@@ -151,21 +159,21 @@ export function Model() {
                   );
                 })}
               </div>
-              <Capture error={sharpest.positionErrorMm} />
+              <Capture error={sharpest.positionErrorMm} r={r} />
             </div>
           </Figure>
         </Chapter>
 
-        <Chapter no="03" title="无辅助闭环评测">
-          <P>评测关闭对接辅助：未见锚点位姿、垂直舱壁、B 端支撑三类布置各 200 局。类别与指标在出结果之前定稿，不随模型表现调整。</P>
-          <Figure no="图 2" caption={`无辅助闭环通过率。各模型取成绩最好的一次正式评测；细线为 95% 置信区间，绿色虚线为阶段准入线。${flawed ? "垂直舱壁一类的布置有缺陷（锚点的随机偏移被起始站姿抵消），这一类与综合成绩偏高，修复后重测。" : ""}`}>
-            <Bars runs={RUNS} />
+        <Chapter no="03" title={r.benchmark.title}>
+          <P>{r.benchmark.body}</P>
+          <Figure no={r.figure(2)} caption={`${r.benchmark.caption}${flawed ? r.benchmark.flaw : ""}`}>
+            <Bars runs={RUNS} r={r} models={models} />
           </Figure>
-          <Figure no="图 3" caption="推理延迟与锁紧位置误差。圆的大小是综合通过率；虚线为机械锁紧的 2 mm 径向公差，全部模型都在公差之内。">
-            <Scatter runs={learned} />
+          <Figure no={r.figure(3)} caption={r.benchmark.scatter}>
+            <Scatter runs={learned} r={r} models={models} />
           </Figure>
           <Reveal className="mt-14 grid grid-cols-4 gap-3 max-md:mt-10 max-md:grid-cols-2">
-            {WORKBENCH.map(([image, name]) => (
+            {workbench.map(([image, name]) => (
               <figure key={image}>
                 <img src={asset(image)} alt={name} loading="lazy" decoding="async" className="aspect-[16/10] w-full border object-cover object-top opacity-85" style={{ borderColor: RULE }} />
                 <figcaption className="mono mt-3 text-[10.5px] tracking-[0.16em]" style={{ color: MUTED }}>
@@ -176,10 +184,10 @@ export function Model() {
           </Reveal>
         </Chapter>
 
-        <Chapter no="04" title="通往 1.0">
-          <P>0.0.3 证明的是流程走得通、迭代够快。从这里往后，每一级版本都有一个可以检验的出口条件，越不过就不升版本号；1.0 以真机上的闭环为界。</P>
-          <Figure no="图 4" caption="建议的版本节奏。双圈表示日期取决于真机接入的时间。">
-            <Ladder />
+        <Chapter no="04" title={r.roadmap.title}>
+          <P>{r.roadmap.body}</P>
+          <Figure no={r.figure(4)} caption={r.roadmap.caption}>
+            <Ladder r={r} />
           </Figure>
         </Chapter>
       </div>
@@ -219,7 +227,7 @@ function Figure({ no, caption, children }: { no: string; caption: string; childr
         </div>
         <figcaption className="mx-auto mt-4 max-w-[820px] text-center text-[12.5px] leading-[1.85] max-md:text-left max-md:text-[12px]" style={{ color: MUTED }}>
           <b className="font-medium" style={{ color: INK }}>
-            {no}：
+            {no}
           </b>
           {caption}
         </figcaption>
@@ -242,7 +250,7 @@ function FigTitle({ title, sub }: { title: string; sub: string }) {
 }
 
 /** 图 1 右侧：轨道捕获几何的示意。机械臂从 A 端伸向目标锚点，末段落入漏斗与轴向走廊。 */
-function Capture({ error }: { error: number }) {
+function Capture({ error, r }: { error: number; r: Report }) {
   return (
     <svg viewBox="0 0 270 360" className="w-full border" style={{ borderColor: RULE, background: PLATE }}>
       <defs>
@@ -280,11 +288,11 @@ function Capture({ error }: { error: number }) {
         +Z
       </text>
       <g className="mono" fontSize="9" fill={BODY}>
-        <text x="16" y="284">· 漏斗包络 ≤ 120 mm（L2 接管）</text>
-        <text x="16" y="302">· 轴向走廊 100 mm，只沿轴线进出</text>
-        <text x="16" y="320">· 深度分层 400 / 120 / 40 mm</text>
+        <text x="16" y="284">{r.layered.funnel}</text>
+        <text x="16" y="302">{r.layered.corridor}</text>
+        <text x="16" y="320">{r.layered.depth}</text>
         <text x="16" y="338" fill={SAGE}>
-          · 锁紧误差 {error.toFixed(2)} mm（公差 ±2 mm）
+          {r.layered.error(error.toFixed(2))}
         </text>
       </g>
     </svg>
@@ -292,12 +300,13 @@ function Capture({ error }: { error: number }) {
 }
 
 /** 图 2：三类布置加综合，每组一根柱子一个模型，柱顶标数值，细线是置信区间。图例里模型名下面一行是它的基模。 */
-function Bars({ runs }: { runs: Run[] }) {
+function Bars({ runs, r, models }: { runs: Run[]; r: Report; models: Models }) {
   const W = 960;
   const H = 372;
   const [left, top, bottom] = [52, 92, 324];
   const flawed = (key: string) => runs.some((run) => run.categories[key as keyof Run["categories"]]?.flawed);
-  const groups = [...BENCH.map((b) => ({ key: b.category as string, name: b.category as string, sub: `${b.name}（200 局）${flawed(b.category) ? " · 布置缺陷，偏高" : ""}` })), { key: "overall", name: "Aggregate", sub: `跨场景综合（600 局）${flawed("unseen_scene") ? " · 含偏高一类" : ""}` }];
+  const bench = useCopy(BENCH);
+  const groups = [...bench.map((b) => ({ key: b.category as string, name: b.category as string, sub: `${b.name}${r.bars.count}${flawed(b.category) ? r.bars.flawed : ""}` })), { key: "overall", name: "Aggregate", sub: `${r.bars.overall}${flawed("unseen_scene") ? r.bars.overallFlawed : ""}` }];
   const span = (W - left - 10) / groups.length;
   const bar = Math.min(30, (span - 40) / runs.length);
   const y = (rate: number) => bottom - rate * (bottom - top);
@@ -309,10 +318,10 @@ function Bars({ runs }: { runs: Run[] }) {
         </pattern>
       </defs>
       <text x="0" y="16" fontSize="14.5" fontWeight={400} fill={INK}>
-        无辅助闭环通过率对比（assist_enabled = false）
+        {r.bars.title}
       </text>
       <text x="0" y="33" className="mono" fontSize="9.5" fill={MUTED}>
-        NEW_POSITION · UNSEEN_SCENE (02_WALL) · SUPPORT_B · 每类 200 局 · 各模型取最好的一次正式评测
+        {r.bars.sub}
       </text>
       <g fontSize="10.5">
         {runs.map((run, n) => {
@@ -321,11 +330,11 @@ function Bars({ runs }: { runs: Run[] }) {
             <g key={run.model} transform={`translate(${n * 150}, 44)`}>
               <rect width="11" height="11" fill={look.fill} stroke={look.stroke} strokeDasharray={look.dash} />
               <text x="17" y="10" fill={INK} fontWeight={look.strong ? 600 : 400}>
-                {MODELS[run.model].name}
-                {look.strong ? "（旗舰）" : ""}
+                {models[run.model].name}
+                {look.strong ? r.bars.flagship : ""}
               </text>
               <text x="17" y="24" fontSize="9.5" fill={MUTED}>
-                {MODELS[run.model].base}
+                {models[run.model].base}
               </text>
             </g>
           );
@@ -333,7 +342,7 @@ function Bars({ runs }: { runs: Run[] }) {
         <g transform={`translate(${runs.length * 150}, 44)`}>
           <line x1="0" y1="6" x2="24" y2="6" stroke={SAGE} strokeDasharray="5 3" />
           <text x="30" y="10" fill={SAGE} fontWeight={600}>
-            75% 阶段准入线
+            {r.bars.gate}
           </text>
         </g>
       </g>
@@ -381,7 +390,7 @@ function Bars({ runs }: { runs: Run[] }) {
 }
 
 /** 图 3：延迟—误差散点，点旁标出名字、基模与坐标。 */
-function Scatter({ runs }: { runs: Run[] }) {
+function Scatter({ runs, r: copy, models }: { runs: Run[]; r: Report; models: Models }) {
   const W = 960;
   const H = 320;
   const [left, top, bottom, right] = [52, 46, 270, 20];
@@ -391,7 +400,7 @@ function Scatter({ runs }: { runs: Run[] }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-md:min-w-[760px]">
       <text x="0" y="16" fontSize="14.5" fontWeight={400} fill={INK}>
-        推理延迟（ms）与锁紧位置误差（mm）谱系
+        {copy.scatterChart.title}
       </text>
       <text x="0" y="33" className="mono" fontSize="9.5" fill={MUTED}>
         LOWER-LEFT IS BETTER · CIRCLE AREA ∝ AGGREGATE PASS RATE · RTX 4090
@@ -401,7 +410,7 @@ function Scatter({ runs }: { runs: Run[] }) {
       ))}
       <line x1={left} x2={W - right} y1={y(2)} y2={y(2)} stroke={BODY} strokeDasharray="5 4" />
       <text x={W - right} y={y(2) - 7} className="mono" fontSize="9.5" fill={BODY} textAnchor="end">
-        2.0 mm 机械锁紧公差上界
+        {copy.scatterChart.tolerance}
       </text>
       <path d={`M ${left} ${top} L ${left} ${bottom} L ${W - right} ${bottom}`} fill="none" stroke={BODY} />
       <g className="mono" fontSize="9.5" fill={MUTED}>
@@ -432,10 +441,10 @@ function Scatter({ runs }: { runs: Run[] }) {
           <g key={run.model}>
             <circle cx={cx} cy={cy} r={r} fill={look.fill === "transparent" ? PLATE : look.fill} stroke={look.stroke} strokeDasharray={look.dash} />
             <text x={at} y={first} className="mono" fontSize="10" fill={look.strong ? SAGE : INK} textAnchor={anchor} fontWeight={look.strong ? 700 : 500}>
-              {MODELS[run.model].name}
+              {models[run.model].name}
               <tspan fill={MUTED} fontWeight={400}>
                 {" · "}
-                {MODELS[run.model].base}
+                {models[run.model].base}
               </tspan>
             </text>
             <text x={at} y={second} className="mono" fontSize="9" fill={MUTED} textAnchor={anchor}>
@@ -449,19 +458,20 @@ function Scatter({ runs }: { runs: Run[] }) {
 }
 
 /** 图 4：版本阶梯，横轴是 2026 年 11 月到 2027 年 12 月。 */
-function Ladder() {
+function Ladder({ r }: { r: Report }) {
   const W = 960;
   const H = 170;
   const [left, right, axis] = [40, 30, 104];
   const x = (month: number) => left + (month / 13) * (W - left - right);
-  const months = ["11 月", "12 月", "1 月", "2 月", "3 月", "4 月", "5 月", "6 月", "7 月", "8 月", "9 月", "10 月", "11 月", "12 月"];
+  const months = r.ladder.months;
+  const ladder = useCopy(LADDER);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-md:min-w-[760px]">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible max-md:min-w-[760px]">
       <text x="0" y="16" fontSize="14.5" fontWeight={400} fill={INK}>
-        模型版本（建议节奏）
+        {r.ladder.title}
       </text>
       <text x={W} y="16" className="mono" fontSize="9.5" fill={MUTED} textAnchor="end">
-        2026 年 11 月 — 2027 年 12 月
+        {r.ladder.range}
       </text>
       <line x1={left - 10} x2={W - right + 10} y1={axis} y2={axis} stroke={BODY} />
       {months.map((name, n) => (
@@ -478,7 +488,7 @@ function Ladder() {
       <text x={x(2)} y={axis + 38} className="mono" fontSize="9" fill={FAINT} textAnchor="middle">
         2027
       </text>
-      {LADDER.map((step) => (
+      {ladder.map((step) => (
         <g key={step.version}>
           <text x={x(step.month)} y={axis - 42} className="mono" fontSize="12" fontWeight="700" fill={step.done ? SAGE : INK} textAnchor="middle">
             {step.version}

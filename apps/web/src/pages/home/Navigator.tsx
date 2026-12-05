@@ -25,11 +25,12 @@ export function glide(scroller: HTMLElement, to: number, previous: { id: number 
 /**
  * 右侧的分段指示器：每一段一条短横线，当前所在的一段拉长点亮，悬停显示段名，点一下滑到那一段；
  * 下面一对上下箭头按停靠点一步一步切换：每一段、段内标了 data-stop 的画面，以及钉住的长段落里的几个关键画面，方便演示与录屏。
+ * 段名与按钮的读屏文字随语言换，由 Home 传进来；别处要找这个指示器时认 `data-navigator`。
  */
-export function Navigator({ sections }: { sections: [string, string][] }) {
+export function Navigator({ sections, top, labels }: { sections: [string, string][]; top: string; labels: { sections: string; previous: string; next: string } }) {
   const [active, setActive] = useState(0);
   const motion = useRef({ id: 0 });
-  const all: [string, string][] = [["top", "首屏"], ...sections];
+  const all: [string, string][] = [["top", top], ...sections];
 
   useEffect(() => {
     const scroller = document.querySelector<HTMLElement>("[data-scroller]");
@@ -98,7 +99,7 @@ export function Navigator({ sections }: { sections: [string, string][] }) {
   };
 
   return (
-    <nav aria-label="页内分段" className="fixed top-1/2 right-7 z-40 flex -translate-y-1/2 flex-col items-end gap-1 max-md:hidden transition-opacity duration-700 in-data-touring:pointer-events-none in-data-touring:opacity-0">
+    <nav data-navigator aria-label={labels.sections} className="fixed top-1/2 right-7 z-40 flex -translate-y-1/2 flex-col items-end gap-1 max-md:hidden transition-opacity duration-700 in-data-touring:pointer-events-none in-data-touring:opacity-0">
       {all.map(([id, name], n) => (
         <button key={id} onClick={() => jump(id)} aria-label={name} className="group flex h-4 items-center gap-3">
           <span className={`mono text-[10.5px] tracking-[0.18em] whitespace-nowrap transition-opacity duration-300 ${n === active ? "text-fg/80 opacity-100" : "text-fg/60 opacity-0 group-hover:opacity-100"}`}>{name}</span>
@@ -106,11 +107,11 @@ export function Navigator({ sections }: { sections: [string, string][] }) {
         </button>
       ))}
       <div className="mt-5 flex flex-col border border-white/20 bg-black/40">
-        <button onClick={() => go(-1)} aria-label="上一个画面" className="grid size-8 place-items-center text-fg/60 transition-colors hover:bg-white/10 hover:text-fg">
+        <button onClick={() => go(-1)} aria-label={labels.previous} className="grid size-8 place-items-center text-fg/60 transition-colors hover:bg-white/10 hover:text-fg">
           <ChevronUp className="size-4" strokeWidth={1.4} />
         </button>
         <span className="h-px bg-white/20" />
-        <button onClick={() => go(1)} aria-label="下一个画面" className="grid size-8 place-items-center text-fg/60 transition-colors hover:bg-white/10 hover:text-fg">
+        <button onClick={() => go(1)} aria-label={labels.next} className="grid size-8 place-items-center text-fg/60 transition-colors hover:bg-white/10 hover:text-fg">
           <ChevronDown className="size-4" strokeWidth={1.4} />
         </button>
       </div>

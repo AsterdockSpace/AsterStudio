@@ -1,3 +1,5 @@
+import type { Text } from "./i18n";
+
 /**
  * AsterWorm 0.0.3 里程碑的无辅助闭环评测成绩，固化为一份快照（2026-12-05 取自训练平台的正式评测台账）。
  * 全部成绩都是仿真里的结果。每个模型取综合成绩最好的一次正式评测：三类布置各 200 局，共 600 局；
@@ -9,23 +11,26 @@
 
 export type ModelCode = "fast52m" | "slim41m" | "vla450m" | "pro3b" | "planner";
 
-/** 模型的名字与它的基模 */
-export const MODELS: Record<ModelCode, { name: string; base: string }> = {
+/** 模型的名字与它的基模；只有规划器的写法随语言换（见 lib/i18n.ts） */
+export const MODELS: Record<ModelCode, { name: string | Text; base: string | Text }> = {
   slim41m: { name: "Slim-41M", base: "Diffusion Policy" },
   fast52m: { name: "Fast-52M", base: "ACT" },
   vla450m: { name: "VLA-450M", base: "SmolVLA" },
   pro3b: { name: "Pro-3B", base: "π0.5 LoRA" },
-  planner: { name: "规划器", base: "解析规划基线" },
+  planner: { name: { zh: "规划器", en: "Planner" }, base: { zh: "解析规划基线", en: "Analytic baseline" } },
 };
 
-/** 「Slim-41M（Diffusion Policy）」这样的全称，用在只能写一行字的地方 */
-export const fullName = (code: ModelCode) => (code === "planner" ? MODELS[code].name : `${MODELS[code].name}（${MODELS[code].base}）`);
+/** 「Slim-41M（Diffusion Policy）」这样的全称，用在只能写一行字的地方：名字后面括上基模，规划器只写名字。英文用半角括号。 */
+export const FULL_NAME = {
+  zh: (model: { name: string; base: string }, planner: boolean) => (planner ? model.name : `${model.name}（${model.base}）`),
+  en: (model: { name: string; base: string }, planner: boolean) => (planner ? model.name : `${model.name} (${model.base})`),
+};
 
 /** 闭环评测的三类布置 */
 export const BENCH = [
-  { category: "new_position", name: "未见锚点位姿", note: "平面上未见的初始偏移与光照" },
-  { category: "unseen_scene", name: "垂直舱壁", note: "90° 立面悬臂姿态" },
-  { category: "support_b", name: "B 端支撑", note: "首尾互换，检验双端对偶" },
+  { category: "new_position", name: { zh: "未见锚点位姿", en: "Unseen anchor poses" }, note: { zh: "平面上未见的初始偏移与光照", en: "Unseen initial offsets and lighting on a flat surface" } },
+  { category: "unseen_scene", name: { zh: "垂直舱壁", en: "Vertical wall" }, note: { zh: "90° 立面悬臂姿态", en: "Cantilevered on a 90° wall" } },
+  { category: "support_b", name: { zh: "B 端支撑", en: "Support on end B" }, note: { zh: "首尾互换，检验双端对偶", en: "Ends swapped, to test that both ends work alike" } },
 ] as const;
 export type Category = (typeof BENCH)[number]["category"];
 

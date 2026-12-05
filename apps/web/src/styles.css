@@ -82,6 +82,12 @@
   letter-spacing: -0.01em;
 }
 
+/*
+ * 英文版：`en:` 开头的类名只在 <html lang="en"> 时生效（语言见 lib/i18n.ts），用来给英文另定字号与断行。
+ * 不加权重，靠排在后面压过同一属性的类；排在 `max-md:` 之后，所以手机上要另写 `en:max-md:`，否则英文的桌面字号会盖过手机字号。
+ */
+@custom-variant en (&:where(:lang(en)));
+
 /* 标题字：大字号、细笔画的无衬线字，靠尺寸而不是粗细撑起分量。 */
 @utility epic {
   font-family: "Inter Variable", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI Light", "Microsoft YaHei UI", sans-serif;

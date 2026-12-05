@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
+import { STAGE } from "@/lib/company";
+import { useCopy } from "@/lib/i18n";
 import stage from "@/lib/stage.json";
 import { useNear } from "@/ui/motion";
-import { Kicker } from "./kit";
+import { Kicker, Rich } from "./kit";
 
 /**
  * 录像对应的逐帧读数（lib/stage.json）：与录像同一次仿真运行、同时记下的，每 0.1 秒一条——
@@ -35,11 +37,12 @@ export function Simulation() {
     return () => cancelAnimationFrame(id);
   }, [near]);
   const [time, phase, clamp, torque, lit] = TRACK[index]!;
+  const copy = useCopy(STAGE);
   const readings: [string, string, string?][] = [
-    ["任务时间", time, "s"],
-    ["控制器阶段", phase],
-    ["支撑端锁紧", clamp, "N·m"],
-    ["关节力矩峰值", torque, "N·m"],
+    [copy.readings.time, time, "s"],
+    [copy.readings.phase, phase],
+    [copy.readings.clamp, clamp, "N·m"],
+    [copy.readings.torque, torque, "N·m"],
   ];
   return (
     <section id="simulation" ref={section} className="relative h-dvh min-h-[640px] overflow-hidden bg-black">
@@ -50,13 +53,11 @@ export function Simulation() {
       <div className="pointer-events-none absolute inset-y-0 left-0 w-[58%] bg-gradient-to-r from-black/85 via-black/45 to-transparent max-md:w-full max-md:bg-gradient-to-b max-md:from-black/80 max-md:via-black/20" />
       <div className="pointer-events-none absolute inset-x-0 top-28 max-md:top-24">
         <div className="mx-auto max-w-[1320px] px-12 max-md:px-5">
-          <Kicker>AsterLab · 仿真控制台</Kicker>
+          <Kicker>{copy.kicker}</Kicker>
           <h2 className="epic mt-6 text-[56px] leading-[1.15] max-md:text-[34px]">
-            每个动作
-            <br />
-            <span className="hollow">在这里演练</span>
+            <Rich text={copy.title} />
           </h2>
-          <p className="mt-6 max-w-[500px] text-[15.5px] leading-[1.95] text-fg/70 max-md:mt-4 max-md:text-[14px]">逆解、碰撞检查、轨迹执行与支撑交接，逐帧演算，分毫可溯。</p>
+          <p className="mt-6 max-w-[500px] text-[15.5px] leading-[1.95] text-fg/70 max-md:mt-4 max-md:text-[14px]">{copy.body}</p>
         </div>
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-10 max-md:bottom-6">
@@ -77,7 +78,7 @@ export function Simulation() {
               <div key={n} style={{ width: `${(width / TOTAL) * 100}%`, background: color, opacity: n < lit ? 0.95 : 0.25 }} />
             ))}
           </div>
-          <div className="mono mt-4 text-[10.5px] tracking-[0.16em] text-fg/35 uppercase max-md:text-[9.5px] max-md:leading-[1.8] max-md:tracking-[0.06em]">AsterLab 仿真录像 · 读数取自同一次运行 · 演示用的占位航天器</div>
+          <div className="mono mt-4 text-[10.5px] tracking-[0.16em] text-fg/35 uppercase max-md:text-[9.5px] max-md:leading-[1.8] max-md:tracking-[0.06em]">{copy.caption}</div>
         </div>
       </div>
     </section>

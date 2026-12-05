@@ -77,7 +77,7 @@
 
 米级的转移交给确定性的几何规划，**最后 120 毫米**的接触对准交给融合视觉、深度与力觉的策略——两者受同一层安全包络约束。
 
-![六层控制栈与 120 mm 捕获漏斗](docs/images/fig-layered-control.png)
+![六层控制栈与 120 mm 捕获漏斗](docs/images/fig-layered-control-cn.png)
 
 三件事不让步：神经网络没有绕过 L1 的通道；任何情况下不释放唯一的支撑端；急停是刹停并保持，不是松开。
 
@@ -90,7 +90,7 @@
 | ![难点与失败池](apps/web/public/shots/studio-failure-pool.jpg) | ![错题回流](apps/web/public/shots/studio-mining.jpg) |
 | 各模型共同失败的布置 | 失败的尝试回流成纠偏示范 |
 
-![AsterWorm 0.0.3 无辅助闭环通过率](docs/images/fig-benchmark.png)
+![AsterWorm 0.0.3 无辅助闭环通过率](docs/images/fig-benchmark-cn.png)
 
 AsterWorm 0.0.3 是内部里程碑：四款模型，三类未见布置各 200 局，关闭对接辅助。全部是仿真里的结果；垂直舱壁一类的布置有已知缺陷，成绩偏高，修复后重测。
 
