@@ -52,6 +52,6 @@
 
 | 文件 | 内容 | 出处与许可 |
 | --- | --- | --- |
-| `media/bgm.mp3` | 《The Belt of Orion》，Stellardrone，专辑 *Invent the Universe* | 曲名与作者取自文件标签；作者在 Bandcamp 上以 Creative Commons 署名许可发布作品，**具体许可版本待核实**，确认后在页面上署名 |
+| `media/bgm.mp3` | 《The Belt of Orion》，Stellardrone，专辑 *Invent the Universe* | 作者在 Bandcamp 上以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 发布（https://stellardrone.bandcamp.com/album/invent-the-universe ，2026-12-06 查）；未作改动，页脚有署名 |
 
 `shots/lab-*.jpg` 取自 AsterLab 仓库的 `docs/images/readme/`，用在 AsterLab 的产品介绍页。

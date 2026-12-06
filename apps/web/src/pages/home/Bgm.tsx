@@ -2,7 +2,7 @@ import { Volume2, VolumeX } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { asset } from "@/lib/asset";
 
-/** 背景音乐：Stellardrone《The Belt of Orion》（专辑 Invent the Universe），出处与许可见 public 下的 SOURCES.md */
+/** 背景音乐：Stellardrone《The Belt of Orion》（专辑 Invent the Universe），以 CC BY 4.0 发布；许可要求署名，页脚里的 BgmCredit 就是署名 */
 const TRACK = "/media/bgm.mp3";
 const VOLUME = 0.45;
 /** 头一次打开时从这里起播，秒：曲子开头十秒很静，等不到声音会以为没开 */
@@ -89,5 +89,28 @@ export function BgmInvite({ label, className = "" }: { label: string; className?
       <Volume2 className="size-4" strokeWidth={1.4} />
       {label}
     </button>
+  );
+}
+
+/**
+ * 背景音乐的署名，放在页脚：曲名、作者与许可各带链接（CC BY 4.0 要求的三样）。`label` 是前面的「背景音乐」几个字。
+ */
+export function BgmCredit({ label, className = "" }: { label: string; className?: string }) {
+  const link = "border-b border-white/15 transition-colors hover:border-white/50 hover:text-fg/70";
+  return (
+    <span className={className}>
+      {label}
+      <a href="https://stellardrone.bandcamp.com/album/invent-the-universe" target="_blank" rel="noreferrer" className={link}>
+        The Belt of Orion
+      </a>
+      {" · "}
+      <a href="https://stellardrone.bandcamp.com" target="_blank" rel="noreferrer" className={link}>
+        Stellardrone
+      </a>
+      {" · "}
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={link}>
+        CC BY 4.0
+      </a>
+    </span>
   );
 }

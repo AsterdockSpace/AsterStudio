@@ -71,6 +71,8 @@ export const CHROME = {
   mute: { zh: "关闭背景音乐", en: "Stop background music" },
   /** 首屏副标题下面那枚引导按钮上的字；音乐打开后按钮消失 */
   invite: { zh: "开启背景音乐", en: "Turn on the music" },
+  /** 页脚里背景音乐署名前面的几个字（曲名、作者、许可见 home/Bgm 的 BgmCredit） */
+  music: { zh: "背景音乐：", en: "Music: " },
   /** 二级页面上回首页的入口，以及顶栏里那一组页面链接的读屏名称 */
   back: { zh: "返回首页", en: "Back to home" },
   pages: { zh: "页面", en: "Pages" },

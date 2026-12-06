@@ -3,19 +3,19 @@ import type { ReactNode } from "react";
 import { asset } from "@/lib/asset";
 import { CHROME, PAGES, type PageId } from "@/lib/company";
 import { useCopy } from "@/lib/i18n";
-import { Bgm } from "./Bgm";
+import { Bgm, BgmCredit } from "./Bgm";
 import { jump, LanguageSwitch } from "./kit";
 import { Navigator } from "./Navigator";
 import { PageLink } from "./PageLink";
 
-/** 顶栏里的那一组页面链接：四个二级页面，只有 AsterWorm 用标题的那款加粗窄体字，当前所在的一个亮着。首页与各二级页面的顶栏都用它。 */
+/** 顶栏里的那一组页面链接：四个二级页面，同一种字体，当前所在的一个亮着（单独给某一个加粗会像是它被选中了）。首页与各二级页面的顶栏都用它。 */
 export function PageNav({ current, className = "" }: { current?: PageId; className?: string }) {
   const pages = useCopy(PAGES);
   const chrome = useCopy(CHROME);
   return (
     <nav aria-label={chrome.pages} className={`flex gap-9 max-md:hidden en:gap-7 ${className}`}>
       {pages.map((page) => (
-        <PageLink key={page.id} to={page.id} className={`whitespace-nowrap transition-colors hover:text-fg ${page.id === "asterworm" ? "display text-[14px] tracking-[0.14em]" : "text-[13px] tracking-[0.12em]"} ${page.id === current ? "text-fg" : page.id === "asterworm" ? "text-fg/85" : "text-fg/65"}`}>
+        <PageLink key={page.id} to={page.id} className={`text-[13px] tracking-[0.12em] whitespace-nowrap transition-colors hover:text-fg ${page.id === current ? "text-fg" : "text-fg/65"}`}>
           {page.name}
         </PageLink>
       ))}
@@ -64,6 +64,7 @@ export function Subpage({ current, sections = [], top, children }: { current: Pa
       <footer className="border-t border-white/10 bg-black">
         <div className="mono mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-12 py-8 text-[11px] tracking-[0.1em] text-fg/40 max-md:px-5 max-md:text-[10px]">
           <PageLink className="transition-colors hover:text-fg">{chrome.back}</PageLink>
+          <BgmCredit label={chrome.music} className="max-md:hidden" />
           <button onClick={() => jump("top")} className="transition-colors hover:text-fg">
             {chrome.top} ↑
           </button>

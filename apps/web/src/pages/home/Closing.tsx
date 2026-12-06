@@ -2,10 +2,8 @@ import { asset } from "@/lib/asset";
 import { BRANDS, CHROME, CLOSING, CONTACT, LEGAL_NAME, STUDIO } from "@/lib/company";
 import { useCopy } from "@/lib/i18n";
 import { Parallax, Reveal } from "@/ui/motion";
+import { BgmCredit } from "./Bgm";
 import { Rich } from "./kit";
-
-/** 结语一屏竖线上的扫光：相邻两根线错开多久起步，秒（左边的先走，右边每根落后屏高的百分之七左右） */
-const SWEEP_LAG_S = 0.12;
 
 /**
  * 结语：共赴星海之约，下面是联系方式。底图是晨昏线上的地球与一座空间站；文字靠左，把画面中间的空间站让出来。
@@ -17,15 +15,6 @@ export function Closing() {
       <Parallax src={asset("/media/bg-earth-red.jpg")} alt="" className="absolute inset-0" position="55% 50%" shift={0.08} />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/25 to-transparent" />
-      {/* 一点呼吸感：贯穿全页的那五根竖线（见 Home 的细线网格，这里照同样的位置再排一遍），各有一小段淡光，连成一条左低右高的斜线，整体自上而下滑过 */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 mx-auto grid max-w-[1320px] grid-cols-4 px-12 max-md:px-5">
-        {[0, 1, 2, 3].map((n) => (
-          <div key={n} className="relative overflow-hidden">
-            <span className="line-sweep absolute top-0 left-0 h-[26%] w-px" style={{ animationDelay: `${n * SWEEP_LAG_S}s` }} />
-            {n === 3 && <span className="line-sweep absolute top-0 right-0 h-[26%] w-px" style={{ animationDelay: `${4 * SWEEP_LAG_S}s` }} />}
-          </div>
-        ))}
-      </div>
       <div className="relative mx-auto max-w-[1320px] px-12 py-56 max-md:px-5 max-md:py-32">
         <Reveal>
           <div className="mono text-[11.5px] tracking-[0.36em] text-fg/60 max-md:text-[10.5px] max-md:tracking-[0.2em] en:tracking-[0.24em] en:uppercase en:max-md:tracking-[0.1em]">{closing.kicker}</div>
@@ -83,6 +72,7 @@ export function Footer({ sections, jump }: { sections: [string, string][]; jump:
           <span>
             © 2026 <Rich text={legal} />
           </span>
+          <BgmCredit label={chrome.music} className="max-md:hidden" />
           <span className="shrink-0">{chrome.places}</span>
         </div>
       </div>

@@ -170,33 +170,3 @@
     transform: translate3d(0, 46px, 0);
   }
 }
-
-/* 结语一屏的呼吸感：五根竖线上各一小段淡光，连成一条左低右高的斜线，整体自上而下滑过一屏，稍歇再来；
-   各线错开一点起步（行内的 animation-delay），左边的走在前面 */
-.line-sweep {
-  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.2), transparent);
-  opacity: 0;
-  animation: line-sweep 5.5s linear infinite;
-}
-@keyframes line-sweep {
-  0% {
-    transform: translate3d(0, -100%, 0);
-    opacity: 0;
-  }
-  5% {
-    opacity: 1;
-  }
-  35% {
-    opacity: 1;
-  }
-  40%,
-  100% {
-    transform: translate3d(0, 400%, 0);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .line-sweep {
-    animation: none;
-  }
-}
