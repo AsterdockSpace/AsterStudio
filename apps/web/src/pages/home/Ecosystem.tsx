@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { asset } from "@/lib/asset";
@@ -121,6 +121,8 @@ const FORMED = 0.58;
 /** 下滑进度到这里时全景与列表都已完整展开；此后进度不再回退 */
 const SETTLED = 0.64;
 /** 自动巡览的节拍，毫秒：开场停留、拉远、全景成形后停一下、每一项停留、最后回到全景停留 */
+/** 入场时自己放的那一段运镜：从平台与星座已在画面里的中景（进度 from）拉远到全景，不经过开场的近景，也不停顿；pull 是这一段走多久，秒 */
+const ENTRY = { from: 0.27, pull: 4.2 };
 const TOUR = { hold: 2400, pull: 4200, dwell: 5200, finale: 3400, sweep: 850, close: 3200 };
 /** 巡览的一幕：开场的平台近景、聚焦某一项服务（编号）、最后的全景 */
 type Act = "close" | number | "final";
@@ -496,33 +498,41 @@ class Fade {
 }
 
 /**
- * 星坞生态全景。这一段钉在屏幕上：下滑时镜头从蜂窝桁架的星坞平台近景拉远，
+ * 星坞生态全景。这一段只占一屏，不占滚动行程：大半进了视口时，镜头自己从平台的中景拉远，放一遍（平台近景只在巡览里出现），
  * 近地轨道的星座舰队、地球同步轨道的高价值单星、碎片与远方的月球轨道星坞依次出现，组成全景；
  * 全景成形后，点选右侧的一项服务，镜头飞到那条航迹上，再点一次回到全景。画面不接拖拽和滚轮。
+ * 全景完整展开之后就留在那里，滚走再回来不重放。
  * 「巡览」不进全屏，从平台近景开始把这一段完整走一遍：拉远成全景，依次聚焦每一项，再回到全景，用于演示与录屏；
- * 开场这一屏和全景成形后的列表下面各有一个入口。
+ * 入口在全景成形后的导语下面。
  * 地址带 `?tour=ecosystem` 时进页面就开始（不进全屏）。巡览每一帧按当前的布局定位，中途切换全屏、改窗口大小都不走偏；
  * 在这一段里点按、滚动或按翻页键会中止巡览，点页头的全屏按钮不会。
- * 下滑进度在绘制循环里直接读，叠在画面上的文字也在循环里直接改写样式，滚动时不重绘组件。
+ * 进度在绘制循环里按时间推，叠在画面上的文字也在循环里直接改写样式，滚动时不重绘组件。
  */
 export function Ecosystem() {
-  // 三维画面要取几张大贴图：滚到附近才建，不和首屏抢带宽。地址里要求巡览时直接建
   const box = useRef<HTMLElement>(null);
   const [armed, setArmed] = useState(() => new URLSearchParams(window.location.search).get("tour") === "ecosystem");
   useEffect(() => {
     const element = box.current;
     if (armed || !element) return;
+    // 建画面要占主线程一百多毫秒：放在首屏载完、停在首屏的空当里做，不等滚到跟前——滚动途中建会卡一下。
+    // 首屏还没载完就滚到附近的，照旧当场建。地址里要求巡览时直接建
     const watch = new IntersectionObserver(([entry]) => entry?.isIntersecting && setArmed(true), { root: element.closest("[data-scroller]"), rootMargin: "150% 0px 150% 0px" });
     watch.observe(element);
-    return () => watch.disconnect();
+    let wait = 0;
+    const arm = () => (wait = window.setTimeout(() => setArmed(true), 1200));
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
+    return () => {
+      watch.disconnect();
+      window.clearTimeout(wait);
+      window.removeEventListener("load", arm);
+    };
   }, [armed]);
-  return armed ? <Panorama /> : <section id="ecosystem" ref={box} className="h-[440vh] bg-black" />;
+  return armed ? <Panorama /> : <section id="ecosystem" ref={box} className="h-dvh bg-black" />;
 }
 
 function Panorama() {
-  // 全景完整展开之后把这一段收成一屏高：不再占着几屏的滚动行程
-  const [compact, setCompact] = useState(false);
-  // 巡览时的进度由巡览自己给，不看滚动位置（收成一屏之后已经没有可滚的行程）
+  // 巡览时的进度由巡览自己给，不看入场的那一次拉远
   const forced = useRef<number | null>(null);
   const section = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -634,17 +644,6 @@ function Panorama() {
     } else go();
   }, []);
   useEffect(() => () => stopTour.current?.(), []);
-  useLayoutEffect(() => {
-    const scroller = document.querySelector<HTMLElement>("[data-scroller]");
-    const element = section.current;
-    if (!compact || !scroller || !element) return;
-    const rect = element.getBoundingClientRect();
-    // 收之前视口还钉在这一段里：对到顶边。已经滚过去了的，按少掉的高度把位置补回来
-    const top = rect.top - scroller.getBoundingClientRect().top + scroller.scrollTop;
-    const shrunk = window.innerHeight * 3.4;
-    if (scroller.scrollTop <= top + shrunk) scroller.scrollTop = top;
-    else scroller.scrollTop -= shrunk;
-  }, [compact]);
   const copy = useCopy(PANORAMA);
   const services = useCopy(ECOSYSTEM);
   // 地址里要求巡览时，等画面载入后开始
@@ -674,8 +673,36 @@ function Panorama() {
     scene.add(sunLight);
 
     // 银河星图作背景
-    const loader = new THREE.TextureLoader();
-    const sky = loader.load(asset("/media/star-map.jpg"));
+    // 三张大图（各 4096×2048）在后台线程解码，到了再交给显卡：不在滚动途中占着主线程解码。
+    // 交给显卡每张也要五十毫秒上下，一张一张隔开送，不连着卡三帧
+    let gone = false;
+    let warmed = false;
+    let sending = Promise.resolve();
+    const send = (map: THREE.Texture) =>
+      (sending = sending.then(
+        () =>
+          new Promise<void>((done) =>
+            window.setTimeout(() => {
+              if (!gone) renderer.initTexture(map);
+              warmed = false; // 贴图到了再画一帧：星图转成立方体贴图之类的活也在这时做掉
+              done();
+            }, 150),
+          ),
+      ));
+    const bitmaps = new THREE.ImageBitmapLoader();
+    bitmaps.setOptions({ imageOrientation: "flipY" });
+    const picture = (url: string) => {
+      const map = new THREE.Texture();
+      map.flipY = false; // 位图解码时已经翻过
+      bitmaps.load(url, (bitmap) => {
+        if (gone) return bitmap.close();
+        map.image = bitmap;
+        map.needsUpdate = true;
+        void send(map);
+      });
+      return map;
+    };
+    const sky = picture(asset("/media/star-map.jpg"));
     sky.mapping = THREE.EquirectangularReflectionMapping;
     sky.colorSpace = THREE.SRGBColorSpace;
     scene.background = sky;
@@ -691,7 +718,7 @@ function Panorama() {
 
     // 地球与大气
     const [day, night] = ["/media/earth-day.jpg", "/media/earth-night.jpg"].map((url) => {
-      const map = loader.load(asset(url));
+      const map = picture(asset(url));
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = 8;
       return map;
@@ -781,8 +808,16 @@ function Panorama() {
     });
 
     // 远方：月球与月球轨道星坞
-    const moonMap = moonTexture();
-    const moon = new THREE.Mesh(new THREE.SphereGeometry(0.8, 96, 48), new THREE.ShaderMaterial({ uniforms: { map: { value: moonMap }, light: { value: MOONLIGHT }, opacity: { value: 1 } }, vertexShader: moonVertex, fragmentShader: moonFragment, transparent: true }));
+    // 月面的贴图是现画的（两千像素宽、九百个陨坑），要几十毫秒：月球在拉远的后半段才出现，等主线程空下来再画
+    let moonMap: THREE.Texture | null = null;
+    const paint = () => {
+      moonMap = moonTexture();
+      moon.material.uniforms.map!.value = moonMap;
+      void send(moonMap);
+    };
+    const idle = typeof window.requestIdleCallback === "function";
+    const painting = idle ? window.requestIdleCallback(paint, { timeout: 1500 }) : window.setTimeout(paint, 400);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(0.8, 96, 48), new THREE.ShaderMaterial({ uniforms: { map: { value: null as THREE.Texture | null }, light: { value: MOONLIGHT }, opacity: { value: 1 } }, vertexShader: moonVertex, fragmentShader: moonFragment, transparent: true }));
     moon.position.copy(MOON);
     moon.rotation.y = -0.25;
     scene.add(moon);
@@ -808,6 +843,11 @@ function Panorama() {
     const watch = new ResizeObserver(fit);
     watch.observe(element);
     let near = false;
+    // 各种材质的着色器先在后台编译好再开始画：头一帧不必停下来等编译
+    // 编好之后不管在不在视口里都先画一帧，把几何体和贴图送进显卡：真正滚到时头一帧不再补这些
+    let ready = false;
+    const begin = () => (ready = true);
+    renderer.compileAsync(scene, camera).then(begin, begin);
     const visible = new IntersectionObserver(([entry]) => (near = !!entry?.isIntersecting), { root: box.closest("[data-scroller]"), rootMargin: "20% 0px 20% 0px" });
     visible.observe(box);
 
@@ -847,27 +887,29 @@ function Panorama() {
     };
     let wasFormed = false;
     let settled = false;
-    let compacted = false;
+    // 入场的拉远走了多久，秒；这一段大半进了视口才起算
+    let entered = -1;
     let last = performance.now();
     const started = last;
     let frame = 0;
     const tick = () => {
       frame = requestAnimationFrame(tick);
-      if (!near) return;
+      if (!ready || (!near && warmed)) return;
+      warmed = true;
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const time = (now - started) / 1000;
       const rect = box.getBoundingClientRect();
-      const travelled = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+      // 这一段只占一屏，不占滚动行程：大半进了视口，就自己从中景拉远成全景，放一遍
+      if (entered < 0 && rect.top < window.innerHeight * 0.45 && rect.bottom > window.innerHeight * 0.55) entered = 0;
+      else if (entered >= 0) entered += dt;
+      const entering = entered < 0 ? 0 : Math.min(1, entered / ENTRY.pull);
+      const travelled = ENTRY.from + (SETTLED + 0.01 - ENTRY.from) * entering * entering * (3 - 2 * entering);
       const scrolled = acting.current != null && forced.current != null ? forced.current : travelled;
       // 全景完整展开之后就留在那里：再往回滚也不退回开场的近景（巡览自己控制进度，不受此限）
       if (scrolled >= SETTLED) settled = true;
       const progress = settled && acting.current == null ? Math.max(scrolled, SETTLED) : scrolled;
-      if (settled && acting.current == null && !compacted) {
-        compacted = true;
-        setCompact(true);
-      }
       const picked = chosen.current;
       if (progress > FORMED !== wasFormed) {
         wasFormed = progress > FORMED;
@@ -1034,7 +1076,10 @@ function Panorama() {
         if (Array.isArray(material)) material.forEach((m) => m.dispose());
         else material?.dispose();
       });
-      [day, night, sky, sunMap, moonMap].forEach((map) => map.dispose());
+      gone = true;
+      if (idle) window.cancelIdleCallback(painting);
+      else window.clearTimeout(painting);
+      [day, night, sky, sunMap, moonMap].forEach((map) => map?.dispose());
       room.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -1043,7 +1088,7 @@ function Panorama() {
   }, []);
 
   return (
-    <section id="ecosystem" ref={section} className={`relative bg-black ${compact ? "h-dvh" : "h-[440vh]"}`}>
+    <section id="ecosystem" ref={section} className="relative h-dvh bg-black">
       <div className="sticky top-0 h-dvh overflow-hidden">
         <div ref={host} className="absolute inset-0" />
         <div className="pointer-events-none absolute inset-0">
@@ -1072,18 +1117,6 @@ function Panorama() {
             <div className="epic mt-4 text-[44px] leading-[1.2] max-md:text-[26px] max-md:leading-[1.3] en:max-md:text-[22px]">
               <Rich text={copy.opening} />
             </div>
-            {!touring && (
-              <div className="mono mt-6 flex items-center gap-6 text-[11px] tracking-[0.2em] text-fg/45 max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-3 max-md:text-[10.5px] max-md:tracking-[0.1em]">
-                <span className="flex items-center gap-3">
-                  <span className="inline-block h-6 w-px animate-pulse bg-fg/50" />
-                  {copy.scroll}
-                </span>
-                <button data-tour onClick={() => tour(false)} className="pointer-events-auto flex items-center gap-2 border border-white/25 px-3 py-1.5 text-fg/70 transition-colors hover:border-white/60 hover:text-fg">
-                  <Play className="size-3" strokeWidth={1.6} />
-                  {copy.tour}
-                </button>
-              </div>
-            )}
           </div>
         </div>
 
@@ -1110,6 +1143,11 @@ function Panorama() {
               <Rich text={copy.title} />
             </h2>
             <p className="mt-5 max-w-[460px] text-[15px] leading-[1.95] text-fg/70 max-md:mt-3 max-md:text-[13px] max-md:leading-[1.8]">{copy.body}</p>
+            {/* 自动巡览的入口：跟在导语下面，全景成形后才接点按 */}
+            <button data-tour onClick={() => (touring ? stopTour.current?.() : tour(false))} className="mono mt-8 inline-flex items-center gap-3 py-2 text-[13px] tracking-[0.2em] whitespace-nowrap text-fg transition-[color,filter] duration-300 hover:text-fg hover:brightness-125 max-md:mt-4 max-md:text-[11.5px]" style={{ pointerEvents: formed ? "auto" : "none", filter: "drop-shadow(0 0 3px rgb(255 255 255 / 1)) drop-shadow(0 0 10px rgb(255 255 255 / 0.9)) drop-shadow(0 0 26px rgb(255 255 255 / 0.7))" }}>
+              {touring ? <Pause className="size-4" strokeWidth={1.6} /> : <Play className="size-4" strokeWidth={1.6} />}
+              {touring ? copy.stop : copy.tour}
+            </button>
           </div>
         </div>
 
@@ -1136,10 +1174,6 @@ function Panorama() {
           <div className="mt-5 flex items-center justify-between max-md:mt-3 max-md:px-5">
             <button onClick={() => setPicked(null)} className={`mono text-[11px] tracking-[0.2em] whitespace-nowrap transition-opacity ${picked == null ? "pointer-events-none opacity-0" : "text-fg/60 opacity-100 hover:text-fg"}`}>
               {copy.back}
-            </button>
-            <button data-tour onClick={() => (touring ? stopTour.current?.() : tour(false))} className="mono flex items-center gap-2 text-[11px] tracking-[0.2em] whitespace-nowrap text-fg/55 transition-colors hover:text-fg">
-              {touring ? <Pause className="size-3" strokeWidth={1.6} /> : <Play className="size-3" strokeWidth={1.6} />}
-              {touring ? copy.stop : copy.tour}
             </button>
           </div>
         </div>
