@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" font-family="'Helvetica Neue',Arial,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.8" fill="#ffffff" fill-opacity="0.07"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#f2f2f6" stroke-opacity="0.3" stroke-width="1"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8fbfac"/></marker>
+  </defs>
+  <rect width="1000" height="620" fill="#050506"/>
+  <rect width="1000" height="620" fill="url(#dots)"/>
+
+  <text x="40" y="46" fill="#8a8a92" font-size="12" letter-spacing="4" font-family="'SF Mono',Menlo,Consolas,monospace">ASTERDOCK SPACE · OPEN STACK</text>
+  <text x="40" y="78" fill="#f2f2f6" font-size="24" font-weight="300" letter-spacing="1">One engine, one platform, and only versioned data between them</text>
+
+  <!-- AsterStudio -->
+  <rect x="40" y="108" width="760" height="150" fill="#09090b" stroke="#ffffff" stroke-opacity="0.24"/>
+  <rect x="40" y="108" width="6" height="150" fill="#8fbfac"/>
+  <text x="66" y="142" fill="#f2f2f6" font-size="22" font-weight="600" letter-spacing="1.5">AsterStudio</text>
+  <text x="212" y="142" fill="#8a8a92" font-size="13">Training, evaluation and mission operations · web platform</text>
+  <g font-size="14" fill="#c6c6cc">
+    <g transform="translate(66,166)">
+      <text fill="#8fbfac" font-size="11" letter-spacing="2" font-family="'SF Mono',Menlo,Consolas,monospace">SEE</text>
+      <text y="26">3D replay, joint-torque rings</text>
+      <text y="50">3D six-layer architecture</text>
+    </g>
+    <g transform="translate(266,166)">
+      <text fill="#8fbfac" font-size="11" letter-spacing="2" font-family="'SF Mono',Menlo,Consolas,monospace">OPERATE</text>
+      <text y="26">6D-mouse teleop, recording</text>
+      <text y="50">Mission drills · calibration</text>
+    </g>
+    <g transform="translate(466,166)">
+      <text fill="#8fbfac" font-size="11" letter-spacing="2" font-family="'SF Mono',Menlo,Consolas,monospace">LEARN</text>
+      <text y="26">Training queue, monitoring</text>
+      <text y="50">Paired closed-loop eval</text>
+    </g>
+    <g transform="translate(652,166)">
+      <text fill="#8fbfac" font-size="11" letter-spacing="2" font-family="'SF Mono',Menlo,Consolas,monospace">RECYCLE</text>
+      <text y="26">Hard cases, failures</text>
+      <text y="50">Failure mining</text>
+    </g>
+  </g>
+
+  <!-- contracts -->
+  <rect x="40" y="280" width="760" height="56" fill="url(#hatch)" stroke="#ffffff" stroke-opacity="0.24"/>
+  <rect x="52" y="290" width="736" height="36" fill="#050506"/>
+  <text x="66" y="313" fill="#8a8a92" font-size="11" letter-spacing="2" font-family="'SF Mono',Menlo,Consolas,monospace">VERSIONED CONTRACTS</text>
+  <g font-size="13.5" fill="#f2f2f6">
+    <text x="250" y="313">Episodes</text><text x="326" y="313">Dataset manifests</text><text x="454" y="313">Eval reports</text><text x="546" y="313">Training logs</text><text x="642" y="313">Per-frame twin poses</text>
+  </g>
+  <line x1="230" y1="258" x2="230" y2="280" stroke="#8fbfac" marker-start="url(#arrow)"/>
+  <line x1="230" y1="336" x2="230" y2="358" stroke="#8fbfac" marker-start="url(#arrow)"/>
+  <line x1="610" y1="258" x2="610" y2="280" stroke="#8fbfac" marker-end="url(#arrow)"/>
+  <line x1="610" y1="336" x2="610" y2="358" stroke="#8fbfac" marker-end="url(#arrow)"/>
+  <text x="244" y="273" fill="#8a8a92" font-size="11">reads outputs</text>
+  <text x="624" y="273" fill="#8a8a92" font-size="11">sends tasks</text>
+
+  <!-- AsterLab -->
+  <rect x="40" y="358" width="760" height="222" fill="#09090b" stroke="#ffffff" stroke-opacity="0.24"/>
+  <rect x="40" y="358" width="6" height="222" fill="#f2f2f6"/>
+  <text x="66" y="392" fill="#f2f2f6" font-size="22" font-weight="600" letter-spacing="1.5">AsterLab</text>
+  <text x="182" y="392" fill="#8a8a92" font-size="13">Simulation, layered control and data · MuJoCo engine + CLI toolchain</text>
+  <g font-family="'SF Mono',Menlo,Consolas,monospace" font-size="13">
+    <g transform="translate(66,412)">
+      <rect width="132" height="62" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="26" fill="#8fbfac">asset</text><text x="14" y="48" fill="#c6c6cc" font-size="12.5" font-family="'Helvetica Neue',Arial,sans-serif">Import, anchors</text>
+    </g>
+    <g transform="translate(210,412)">
+      <rect width="132" height="62" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="26" fill="#8fbfac">data</text><text x="14" y="48" fill="#c6c6cc" font-size="12.5" font-family="'Helvetica Neue',Arial,sans-serif">Demos, datasets</text>
+    </g>
+    <g transform="translate(354,412)">
+      <rect width="132" height="62" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="26" fill="#8fbfac">train</text><text x="14" y="48" fill="#c6c6cc" font-size="12.5" font-family="'Helvetica Neue',Arial,sans-serif">Train and serve</text>
+    </g>
+    <g transform="translate(498,412)">
+      <rect width="132" height="62" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="26" fill="#8fbfac">eval</text><text x="14" y="48" fill="#c6c6cc" font-size="12.5" font-family="'Helvetica Neue',Arial,sans-serif">Benchmarks</text>
+    </g>
+    <g transform="translate(642,412)">
+      <rect width="132" height="62" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="26" fill="#8fbfac">ops</text><text x="14" y="48" fill="#c6c6cc" font-size="12.5" font-family="'Helvetica Neue',Arial,sans-serif">Tasks, calibration</text>
+    </g>
+  </g>
+  <rect x="66" y="490" width="708" height="68" fill="#8fbfac" fill-opacity="0.1" stroke="#8fbfac" stroke-opacity="0.7"/>
+  <text x="84" y="517" fill="#f2f2f6" font-size="15" font-weight="500">L0–L5 · six layers of bounded autonomy</text>
+  <text x="84" y="542" fill="#c6c6cc" font-size="13">Tasking · perception · planning &amp; momentum · local policy · safety envelope · servo — L1 has the final say</text>
+
+  <!-- side: who drives it / where it runs -->
+  <g transform="translate(828,108)">
+    <text fill="#8a8a92" font-size="11" letter-spacing="2" font-family="'SF Mono',Menlo,Consolas,monospace">DRIVEN BY</text>
+    <rect y="14" width="132" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="42" fill="#f2f2f6" font-size="14">People</text>
+    <rect y="68" width="132" height="44" fill="none" stroke="#8fbfac" stroke-opacity="0.7"/><text x="14" y="96" fill="#8fbfac" font-size="14">AI Agent</text>
+    <text y="134" fill="#8a8a92" font-size="12">Same CLI contracts</text>
+    <text y="152" fill="#8a8a92" font-size="12">and Agent Skills</text>
+  </g>
+  <g transform="translate(828,358)">
+    <text fill="#8a8a92" font-size="11" letter-spacing="2" font-family="'SF Mono',Menlo,Consolas,monospace">RUNS ON</text>
+    <rect y="14" width="132" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="42" fill="#f2f2f6" font-size="14">Offline sim</text>
+    <rect y="68" width="132" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.24"/><text x="14" y="96" fill="#f2f2f6" font-size="14">Off-spec bench</text>
+    <rect y="122" width="132" height="44" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-dasharray="4 3"/><text x="14" y="150" fill="#c6c6cc" font-size="14">9-axis hardware</text>
+    <text y="190" fill="#8a8a92" font-size="12">One backend interface</text>
+  </g>
+  <line x1="800" y1="524" x2="828" y2="454" stroke="#8fbfac" stroke-opacity="0.7" marker-end="url(#arrow)"/>
+  <line x1="828" y1="186" x2="800" y2="186" stroke="#8fbfac" stroke-opacity="0.7" marker-end="url(#arrow)"/>
+</svg>

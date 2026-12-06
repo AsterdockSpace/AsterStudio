@@ -30,6 +30,26 @@ export const NAV = {
   opensource: { zh: "开源", en: "Open Source" },
 } satisfies Record<string, Text>;
 
+/**
+ * 官网的四个二级页面，顶栏里列的就是这四个（首页各段的名字不进顶栏，在右侧的分段指示器里）：
+ * AsterWorm（模型的报告）、AsterStudio 与 AsterLab（两个产品的介绍）、开源计划。`id` 也是地址里的那一段（各有一个入口 <id>/index.html）。
+ */
+export const PAGES = [
+  { id: "asterworm", name: { zh: "AsterWorm", en: "AsterWorm" } },
+  { id: "asterstudio", name: { zh: "AsterStudio", en: "AsterStudio" } },
+  { id: "asterlab", name: { zh: "AsterLab", en: "AsterLab" } },
+  { id: "opensource", name: { zh: "开源计划", en: "Open Source" } },
+] as const;
+export type PageId = (typeof PAGES)[number]["id"];
+
+/** AsterWorm 页的题头：模型家族的名字与一句主张；`top` 与 `report` 是右侧分段指示器上两段的名字 */
+export const WORM = {
+  kicker: { zh: "AsterWorm · 太空物理 AI", en: "AsterWorm · Physical AI for Space" },
+  motto: { zh: "在没有重力、也没有地基的地方，\n{学会触碰、对准与托付重量}", en: "Where there is no gravity and no ground,\n{learning to touch, to align, and to entrust its weight}" },
+  top: { zh: "题头", en: "Top" },
+  report: { zh: "模型报告", en: "Report" },
+};
+
 /** 顶栏、手机菜单、分段指示器与页脚里的字 */
 export const CHROME = {
   home: { zh: "星坞空间 ASTERDOCK", en: "Asterdock Space" },
@@ -46,6 +66,15 @@ export const CHROME = {
   previous: { zh: "上一个画面", en: "Previous view" },
   next: { zh: "下一个画面", en: "Next view" },
   places: { zh: "北京 · 华南", en: "Beijing · South China" },
+  /** 顶栏右侧的背景音乐开关 */
+  play: { zh: "播放背景音乐", en: "Play background music" },
+  mute: { zh: "关闭背景音乐", en: "Stop background music" },
+  /** 首屏副标题下面那枚引导按钮上的字；音乐打开后按钮消失 */
+  invite: { zh: "开启背景音乐", en: "Turn on the music" },
+  /** 二级页面上回首页的入口，以及顶栏里那一组页面链接的读屏名称 */
+  back: { zh: "返回首页", en: "Back to home" },
+  pages: { zh: "页面", en: "Pages" },
+  top: { zh: "页首", en: "Top" },
   /** 页脚里的一句：网站标题连成一句 */
   motto: { zh: "成为星际文明的第一块基石。", en: "The first cornerstone of an interstellar civilization." },
 };

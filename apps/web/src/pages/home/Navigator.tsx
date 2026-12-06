@@ -93,6 +93,20 @@ export function Navigator({ sections, top, labels }: { sections: [string, string
     const target = direction > 0 ? list.find((top) => top > now + 8) : [...list].reverse().find((top) => top < now - 8);
     if (target != null) glide(scroller(), target, motion.current);
   };
+  // 逗号、句号键等于上、下箭头（在输入框里打字时不算）
+  const act = useRef(go);
+  act.current = go;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
+      if (event.key === "," || event.key === "，") act.current(-1);
+      else if (event.key === "." || event.key === "。") act.current(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const jump = (id: string) => {
     const node = document.getElementById(id);
     if (node) glide(scroller(), node.offsetTop, motion.current);

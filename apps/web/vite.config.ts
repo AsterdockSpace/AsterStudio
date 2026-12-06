@@ -8,6 +8,8 @@ export default defineConfig({
   base: process.env.BASE ?? "/",
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  // 每个页面一个入口：首页 index.html，四个二级页面各在自己的目录里
+  build: { rollupOptions: { input: Object.fromEntries(["", "asterworm/", "asterstudio/", "asterlab/", "opensource/"].map((dir) => [dir.slice(0, -1) || "main", fileURLToPath(new URL(`./${dir}index.html`, import.meta.url))])) } },
   server: { port: 5190 },
   preview: { port: 5191 },
 });

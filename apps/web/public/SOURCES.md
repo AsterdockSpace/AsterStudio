@@ -47,3 +47,11 @@
 | `media/domain-orbit.jpg`、`domain-planetary.jpg`、`domain-lunar.jpg` | 空间站灵巧机械臂、火星车、月面基地概念图（材料注明后者为 NASA 概念图） | 作业疆域 |
 | `media/reserve-1.png` 至 `reserve-6.jpg` | 技术储备的六张配图（第一张为自有） | 更远处的准备 |
 | `media/bg-moon-rim.jpg`、`bg-earth-limb.jpg`、`bg-earth-dusk.jpg`、`bg-moon-surface.jpg`、`bg-earth-red.jpg` | 地球、月面与星空背景 | 序章、无人之境、作业能力、模型、月球南极、开源计划、结语与页脚的底图 |
+
+## 背景音乐
+
+| 文件 | 内容 | 出处与许可 |
+| --- | --- | --- |
+| `media/bgm.mp3` | 《The Belt of Orion》，Stellardrone，专辑 *Invent the Universe* | 曲名与作者取自文件标签；作者在 Bandcamp 上以 Creative Commons 署名许可发布作品，**具体许可版本待核实**，确认后在页面上署名 |
+
+`shots/lab-*.jpg` 取自 AsterLab 仓库的 `docs/images/readme/`，用在 AsterLab 的产品介绍页。

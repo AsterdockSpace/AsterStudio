@@ -1,19 +1,21 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
-import { BRANDS, HERO, MILESTONES, PROLOGUE } from "@/lib/company";
+import { BRANDS, CHROME, HERO, MILESTONES, PROLOGUE } from "@/lib/company";
 import { useCopy, type Text } from "@/lib/i18n";
 import { usePin } from "@/ui/motion";
 import { Sky } from "@/ui/Sky";
+import { BgmInvite } from "./Bgm";
 import { jump, Kicker, Rich } from "./kit";
 
 /**
- * 首屏：在轨天空作底，标题与副标题。页面往下滚时，天空缓缓推近，标题向上退出画面，像从这里起飞。
+ * 首屏：在轨天空作底，标题与副标题，副标题下面一枚请访客打开背景音乐的按钮（打开后消失）。页面往下滚时，天空缓缓推近，标题向上退出画面，像从这里起飞。
  */
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const leave = usePin(section, true);
   const hero = useCopy(HERO);
+  const chrome = useCopy(CHROME);
   const brands = useCopy(BRANDS);
   return (
     <section id="top" ref={section} className="relative h-dvh min-h-[720px] overflow-hidden">
@@ -35,6 +37,7 @@ export function Hero() {
           </span>
         </h1>
         <p className="mt-10 max-w-[600px] animate-[rise_1.4s_.45s_cubic-bezier(.2,.7,.2,1)_both] text-[18px] leading-[1.9] tracking-[0.04em] text-fg/85 max-md:mt-6 max-md:text-[14.5px] max-md:leading-[1.8]">{hero.subtitle}</p>
+        <BgmInvite label={chrome.invite} className="mt-9 self-start animate-[rise_1.4s_.6s_cubic-bezier(.2,.7,.2,1)_both] max-md:mt-6" />
       </div>
       <div className="absolute inset-x-0 bottom-12 max-md:bottom-8" style={{ opacity: 1 - leave * 2.4 }}>
         <div className="mx-auto grid max-w-[1320px] grid-cols-3 gap-10 px-12 max-md:grid-cols-1 max-md:gap-2.5 max-md:px-5">

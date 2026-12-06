@@ -123,7 +123,13 @@ const SETTLED = 0.64;
 /** 自动巡览的节拍，毫秒：开场停留、拉远、全景成形后停一下、每一项停留、最后回到全景停留 */
 /** 入场时自己放的那一段运镜：从平台与星座已在画面里的中景（进度 from）拉远到全景，不经过开场的近景，也不停顿；pull 是这一段走多久，秒 */
 const ENTRY = { from: 0.27, pull: 4.2 };
-const TOUR = { hold: 2400, pull: 4200, dwell: 5200, finale: 3400, sweep: 850, close: 3200 };
+const TOUR = { hold: 1200, pull: 2600, dwell: 2800, finale: 1600, sweep: 700, close: 2500 };
+/** 个别几项多停一会儿，毫秒：第六项（碎片）离得远、第七项（月球）路最长，镜头到了还要看一眼 */
+const LINGER: Record<number, number> = { 6: 1200, 7: 1400 };
+/** 巡览里各项依次从何时开始（自开场停留结束起算），末尾一个数是全部走完的时刻 */
+const STARTS = ECOSYSTEM.reduce((starts, service) => [...starts, starts.at(-1)! + TOUR.dwell + (LINGER[service.no] ?? 0)], [0]);
+/** 巡览时镜头换目标走多久，毫秒：比平时点选快，一项只停不到三秒，路上不能耗掉一大半；整段巡览不超过三十秒 */
+const TOUR_TRAVEL_MS: [number, number] = [1200, 1900];
 /** 巡览的一幕：开场的平台近景、聚焦某一项服务（编号）、最后的全景 */
 type Act = "close" | number | "final";
 /** 镜头换一个目标时走多久，毫秒：按要走的距离在这个范围里取，缓进缓出 */
@@ -552,6 +558,9 @@ function Panorama() {
   // 最后的全景里依次点亮的那条航迹
   const [swept, setSwept] = useState<number | null>(null);
   const sweeping = useRef<number | null>(null);
+  // 巡览最后回到全景时，右侧列表已经露出了几项：随航迹逐条点亮一项一项出现，全部点亮后标题才出来。不在这一幕时为空
+  const [bared, setBared] = useState<number | null>(null);
+  const baring = useRef<number | null>(null);
   // 巡览走到哪一幕；不在巡览时为空。绘制循环读 ref，配文按 state 渲染
   const [act, setAct] = useState<Act | null>(null);
   const acting = useRef<Act | null>(null);
@@ -573,7 +582,7 @@ function Panorama() {
       if (Math.abs(scroller.scrollTop - want) > 0.5) scroller.scrollTop = want;
     };
     const formed = FORMED + 0.04;
-    const finale = TOUR.hold + TOUR.dwell * ECOSYSTEM.length;
+    const finale = TOUR.hold + STARTS.at(-1)!;
     const total = finale + TOUR.finale + TOUR.sweep * ECOSYSTEM.length + TOUR.close;
     let start = Infinity;
     let frame = 0;
@@ -587,8 +596,8 @@ function Panorama() {
       // 开场停一会儿，然后镜头直接飞向第一项；滚动进度同时走到全景成形，各条航迹随之出现
       const pulling = Math.min(1, Math.max(0, (t - TOUR.hold) / TOUR.pull));
       place(formed * (pulling < 0.5 ? 4 * pulling ** 3 : 1 - (-2 * pulling + 2) ** 3 / 2));
-      const item = Math.floor((t - TOUR.hold) / TOUR.dwell);
-      const scene: Act = t < TOUR.hold ? "close" : item < ECOSYSTEM.length ? ECOSYSTEM[item]!.no : "final";
+      const item = STARTS.findIndex((_, n) => t - TOUR.hold < STARTS[n + 1]!);
+      const scene: Act = t < TOUR.hold ? "close" : item >= 0 && item < ECOSYSTEM.length ? ECOSYSTEM[item]!.no : "final";
       const want = typeof scene === "number" ? scene : null;
       if (want !== shown) setPicked((shown = want));
       if (scene !== staged) setAct((acting.current = staged = scene));
@@ -596,6 +605,9 @@ function Panorama() {
       const order = Math.floor((t - finale - TOUR.finale) / TOUR.sweep);
       const glow = order >= 0 && order < ECOSYSTEM.length ? ECOSYSTEM[order]!.no : null;
       if (glow !== lit) setSwept((sweeping.current = lit = glow));
+      // 露到第几项；最后一条航迹也点亮完、全部亮起之后再加一，标题这时才出来
+      const bare = scene === "final" ? Math.min(ECOSYSTEM.length + 1, Math.max(0, order + 1)) : null;
+      if (bare !== baring.current) setBared((baring.current = bare));
     };
     const begun = performance.now();
     const onWheel = () => performance.now() - begun > 800 && stop(); // 刚点下时触控板的惯性滚动不算
@@ -617,6 +629,8 @@ function Panorama() {
       acting.current = null;
       forced.current = null;
       sweeping.current = null;
+      baring.current = null;
+      setBared(null);
       setSwept(null);
       setAct(null);
       setTouring(false);
@@ -859,6 +873,7 @@ function Panorama() {
     const closeEye = closeTarget.clone().add(new THREE.Vector3(0.62, 0.74, 1.62));
     const [wideEye, backward] = [WIDE_EYE, BACK];
     const wideTarget = new THREE.Vector3();
+    let unveiled = 1; // 全景标题露出的程度：平时是 1，巡览最后一幕先压到 0
     let shelf = 0; // 列表显示的程度，镜头据此在两种全景取景之间过渡
     // 镜头换目标时从哪里出发、何时出发、走多久；目标是聚焦的那一项，或全景
     let goal: number | null = null;
@@ -944,7 +959,7 @@ function Panorama() {
         fromLook.copy(look);
         fromFov = camera.fov;
         changed = now;
-        travel = THREE.MathUtils.clamp(2400 + 140 * fromEye.distanceTo(wantEye), ...TRAVEL_MS);
+        travel = acting.current != null ? THREE.MathUtils.clamp(1300 + 80 * fromEye.distanceTo(wantEye), ...TOUR_TRAVEL_MS) : THREE.MathUtils.clamp(2400 + 140 * fromEye.distanceTo(wantEye), ...TRAVEL_MS);
       }
       if (flow) {
         // 到了之后继续缓慢推近，镜头不停住
@@ -1028,7 +1043,11 @@ function Panorama() {
       style(hud.current, opening);
       if (hud.current) hud.current.style.visibility = opening < 0.05 ? "hidden" : "visible"; // 淡出之后上面的巡览按钮不再接点按
       const heading = span(progress, 0.48, FORMED);
-      style(title.current, midTour ? 0 : heading, (1 - heading) * 30);
+      // 巡览最后一幕：列表逐项露完之前标题先不出来
+      // 巡览途中也压着：不然从最后一项回到全景的那一下，标题会先闪出来再收回去
+      const held = acting.current != null && (midTour || baring.current == null || baring.current <= ECOSYSTEM.length);
+      unveiled = held ? 0 : unveiled + (1 - unveiled) * (1 - Math.exp(-dt * 2.5));
+      style(title.current, midTour ? 0 : heading * unveiled, (1 - heading * unveiled) * 30);
       style(list.current, listed);
       style(scrim.current, listed);
       const { clientWidth: width, clientHeight: height } = element;
@@ -1156,12 +1175,14 @@ function Panorama() {
         <div ref={list} className="absolute top-1/2 right-24 w-[260px] -translate-y-1/2 max-md:top-auto max-md:right-0 max-md:bottom-5 max-md:left-0 max-md:w-auto max-md:translate-y-0 en:w-[290px] en:max-md:w-auto" style={{ opacity: 0, pointerEvents: formed && (act == null || act === "final") ? "auto" : "none" }} onMouseLeave={() => setHovered(null)}>
           <div className="mono mb-4 text-[10.5px] tracking-[0.24em] text-fg/45 uppercase max-md:mb-3 max-md:px-5">{copy.services}</div>
           <div className="max-md:flex max-md:gap-2 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none]">
-          {services.map((service) => {
+          {services.map((service, index) => {
             const on = picked === service.no;
+            // 巡览时各项一直藏着，最后一幕轮到哪一项才露哪一项：等回到全景再藏就晚了，整列会先亮一下再淡掉
+            const veiled = touring && (bared == null || index >= bared);
             const lit = hovered ?? picked ?? swept;
             const muted = lit != null && lit !== service.no;
             return (
-              <button key={service.no} onClick={() => setPicked(on ? null : service.no)} onMouseEnter={() => setHovered(service.no)} onFocus={() => setHovered(service.no)} onBlur={() => setHovered(null)} className={`block w-full border-t py-4 pl-4 text-left transition-all duration-500 max-md:w-auto max-md:shrink-0 max-md:border max-md:px-3 max-md:py-2 en:py-3 en:max-md:py-2 ${on ? "border-accent bg-white/[0.05]" : hovered === service.no || swept === service.no ? "border-white/45 bg-white/[0.04]" : "border-white/12"} ${muted ? "opacity-40" : "opacity-100"}`}>
+              <button key={service.no} onClick={() => setPicked(on ? null : service.no)} onMouseEnter={() => setHovered(service.no)} onFocus={() => setHovered(service.no)} onBlur={() => setHovered(null)} style={veiled ? { opacity: 0, transform: "translate3d(14px, 0, 0)" } : undefined} className={`block w-full border-t py-4 pl-4 text-left transition-all duration-500 max-md:w-auto max-md:shrink-0 max-md:border max-md:px-3 max-md:py-2 en:py-3 en:max-md:py-2 ${on ? "border-accent bg-white/[0.05]" : hovered === service.no || swept === service.no ? "border-white/45 bg-white/[0.04]" : "border-white/12"} ${muted ? "opacity-40" : "opacity-100"}`}>
                 <div className="flex items-baseline gap-3">
                   <span className={`mono text-[11px] ${on ? "text-accent" : "text-fg/40"}`}>{String(service.no).padStart(2, "0")}</span>
                   <span className="text-[17px] tracking-[0.06em] max-md:text-[13.5px] max-md:whitespace-nowrap en:text-[16px] en:tracking-[0.02em] en:max-md:text-[13.5px]">{service.name}</span>

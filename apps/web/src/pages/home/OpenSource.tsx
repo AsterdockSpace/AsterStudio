@@ -14,8 +14,9 @@ type Copy = Localized<typeof OPEN>;
 /**
  * ASTERDOCK SPACE 开源计划：为什么开源、三条做法，然后是 AsterStudio 与 AsterLab 两个项目——
  * 各自是什么、开放到哪一步、仓库在哪，以及几张界面截图（还没有开源的部分先以截图示人）。点截图放大。
+ * `shots` 为假时不放截图（AsterWorm 页上，前面两个产品的介绍里已经有了）。
  */
-export function OpenSource() {
+export function OpenSource({ shots = true }: { shots?: boolean }) {
   const [open, setOpen] = useState<Shot | null>(null);
   const copy = useCopy(OPEN);
   const manifesto = useCopy(MANIFESTO);
@@ -55,7 +56,7 @@ export function OpenSource() {
         </div>
 
         {projects.map((project) => (
-          <Repo key={project.mark} project={project} copy={copy} onOpen={setOpen} />
+          <Repo key={project.mark} project={shots ? project : { ...project, shots: [] }} copy={copy} onOpen={setOpen} />
         ))}
 
         <Reveal className="mt-20">
@@ -100,7 +101,7 @@ function Repo({ project, copy, onOpen }: { project: Project; copy: Copy; onOpen:
           </span>
         ))}
       </Reveal>
-      <div className={`mt-12 grid gap-x-4 gap-y-10 max-md:mt-9 max-md:grid-cols-1 max-md:gap-y-8 ${project.shots.length % 3 === 0 ? "grid-cols-3" : "grid-cols-2"}`}>
+      <div className={`mt-12 grid gap-x-4 ${project.shots.length ? "" : "hidden"} gap-y-10 max-md:mt-9 max-md:grid-cols-1 max-md:gap-y-8 ${project.shots.length % 3 === 0 ? "grid-cols-3" : "grid-cols-2"}`}>
         {project.shots.map((shot, n) => (
           <Reveal key={shot.image} delay={(n % 3) * 110}>
             <figure>
